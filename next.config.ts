@@ -193,6 +193,9 @@ const nextConfig: NextConfig = {
       const origin = /\.vercel\.app/i.test(SITE_URL) ? 'https://www.fekra-egy.com' : SITE_URL
       return process.env.VERCEL_ENV === 'production' && destination.startsWith('/') ? new URL(destination, origin).href : destination
     }
+    // Let the proxy remove historic cache-busters and resolve the final path
+    // together. Config redirects always forward the incoming query string.
+    const noCacheBuster = [{ type: 'query' as const, key: 'nocache' }]
     return [
       // Each legacy path with and without a trailing slash, so both are one hop.
       ...redirectMap.flatMap((r) =>
@@ -200,6 +203,7 @@ const nextConfig: NextConfig = {
           source,
           destination: resolve(r.to),
           statusCode: r.permanent === false ? 307 : 301,
+          missing: noCacheBuster,
         })),
       ),
       /*
@@ -221,7 +225,7 @@ const nextConfig: NextConfig = {
         : []),
       // Next's own trailingSlash:false redirect (same pattern), now last so it
       // can't shadow the legacy map above.
-      { source: '/:path((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+)/', destination: '/:path', permanent: true },
+      { source: '/:path((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+)/', destination: '/:path', permanent: true, missing: noCacheBuster },
     ]
   },
 

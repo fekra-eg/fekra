@@ -6,6 +6,7 @@ import { isComingSoon } from '@/lib/site-mode'
 import { cmsRoute, routeExists } from '@/lib/route-existence'
 import { getDictionary } from '@/i18n/getDictionary'
 import { dir, localeHref } from '@/i18n/routing'
+import { withoutCacheBuster } from '@/lib/redirects'
 
 const LOCALE_COOKIE = 'NEXT_LOCALE'
 
@@ -51,6 +52,11 @@ export default async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
   // Overwrite rather than trust a client-supplied value.
   requestHeaders.set('x-fekra-pathname', pathname)
+
+  if (['GET', 'HEAD'].includes(request.method) && request.nextUrl.searchParams.has('nocache') &&
+    !RETIRED.test(pathname) && !WORDPRESS.test(pathname)) {
+    return withGuards(NextResponse.redirect(withoutCacheBuster(new URL(request.url)), 301), request)
+  }
 
   if (COMING_SOON) {
     // Rewrite, not redirect: every URL keeps working and starts serving the

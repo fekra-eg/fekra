@@ -4,9 +4,12 @@ import { DEFAULT_LOCALE, PUBLIC_LOCALES, type Locale } from '@/i18n/routing'
 import { payloadClient } from '@/lib/payload'
 import { isComingSoon } from '@/lib/site-mode'
 import { redirectsAway } from '@/lib/redirects'
-import { absoluteUrl, documentPath, type LinkableCollection } from '@/lib/urls'
+import { documentPath, type LinkableCollection } from '@/lib/urls'
+import { localizedSitemapEntries as entries } from '@/lib/sitemap'
 
-export const revalidate = 3600
+// The live CDN retained a sitemap from before newly published articles.
+// Generate from the current publication state instead of caching the XML.
+export const dynamic = 'force-dynamic'
 
 type Indexable = {
   slug: string
@@ -15,20 +18,6 @@ type Indexable = {
   hideFromSitemap?: boolean | null
   meta?: { noindex?: boolean }
   roleStatus?: string
-}
-
-/** One entry per canonical URL with its hreflang alternates (18.5 / 19.11). */
-function entry(path: string, locales: Locale[], lastModified?: string, priority = 0.7): MetadataRoute.Sitemap[number] {
-  const languages = Object.fromEntries(locales.map((l) => [l, absoluteUrl(path, l)]))
-  // Same x-default as the page head (FK-64 / DQ-14).
-  if (locales.includes(DEFAULT_LOCALE)) languages['x-default'] = absoluteUrl(path, DEFAULT_LOCALE)
-  return {
-    url: absoluteUrl(path, DEFAULT_LOCALE),
-    lastModified: lastModified ? new Date(lastModified) : undefined,
-    changeFrequency: 'weekly',
-    priority,
-    alternates: { languages },
-  }
 }
 
 const localesOf = (doc: Indexable): Locale[] => {
@@ -88,8 +77,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/contact', 0.9, pageUpdated('contact')],
     ['/careers', 0.9, latest(jobs)],
   ]
-  const listings: MetadataRoute.Sitemap = LISTINGS.map(([path, priority, lastModified]) =>
-    entry(path, [...PUBLIC_LOCALES], lastModified, priority),
+  const listings: MetadataRoute.Sitemap = LISTINGS.flatMap(([path, priority, lastModified]) =>
+    entries(path, [...PUBLIC_LOCALES], lastModified, priority),
   )
   // /meeting is a redirect to Calendly, so it is owned but never listed.
   const coded = new Set(['home', 'meeting', ...LISTINGS.map(([path]) => path.slice(1))])
@@ -99,10 +88,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // noindex, hidden and closed roles never appear — the sitemap and the
       // robots directives must not contradict each other (19.11).
       .filter((doc) => !doc.meta?.noindex && !doc.hideFromSitemap && doc.roleStatus !== 'closed' && !redirectsAway(documentPath(collection, doc.slug)))
-      .map((doc) => entry(documentPath(collection, doc.slug), localesOf(doc), doc.updatedAt, priority))
+      .flatMap((doc) => entries(documentPath(collection, doc.slug), localesOf(doc), doc.updatedAt, priority))
 
   return [
-    entry('/', pages.some((page) => page.slug === 'home') ? localesOf(pages.find((page) => page.slug === 'home')!) : [...PUBLIC_LOCALES], pageUpdated('home'), 1),
+    ...entries('/', pages.some((page) => page.slug === 'home') ? localesOf(pages.find((page) => page.slug === 'home')!) : [...PUBLIC_LOCALES], pageUpdated('home'), 1),
     ...listings,
     ...fromCollection(pages.filter((p) => p.slug === 'about'), 'pages', 0.9),
     ...fromCollection(
