@@ -73,6 +73,17 @@ export function htmlReadingMinutes(source: string): number {
 const ARTICLE_CLASS = 'fk-html-article'
 
 /**
+ * Physical left/right in an article's CSS become start/end, so one template
+ * lays out English and Arabic alike: list indents, callout borders and table
+ * text follow the reading direction. Identical in left-to-right articles.
+ */
+export function logicalCss(css: string): string {
+  return css
+    .replace(/\b(padding|margin|border)-(left|right)\b/g, (_, prop: string, side: string) => `${prop}-inline-${side === 'left' ? 'start' : 'end'}`)
+    .replace(/\btext-align\s*:\s*(left|right)\b/g, (_, side: string) => `text-align:${side === 'left' ? 'start' : 'end'}`)
+}
+
+/**
  * Same article, rendered into the page instead of an iframe: srcdoc content is
  * invisible to crawlers, so the post indexed as title + summary only (FK-06).
  * The article's CSS is confined with @scope, its page-level selectors
@@ -106,13 +117,17 @@ export function blogHtmlInline(source: string, locale: Locale, availability?: Lo
   const tableLabel: Record<Locale, string> = { en: 'Scrollable table', ar: 'جدول قابل للتمرير', de: 'Scrollbare Tabelle', fr: 'Tableau défilant', es: 'Tabla desplazable' }
   const html = (body.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? body).replace(/<\/?html[^>]*>/gi, '')
     .replace(/<table\b[\s\S]*?<\/table>/gi, (table) => `<div class="fk-table-scroll" tabindex="0" role="region" aria-label="${tableLabel[locale]}">${table}</div>`)
-  const scoped = styles.replace(/([^{}]+)\{/g, (_, selector: string) =>
+  const scoped = logicalCss(styles).replace(/([^{}]+)\{/g, (_, selector: string) =>
     `${selector.replace(/:root\b|\bhtml\b|\bbody\b/g, ':scope').replace(/\bh1\b/g, '.fk-article-title')}{`,
   )
   const css =
     `@layer fk-article-reset{.${ARTICLE_CLASS} *{all:revert}}` +
     `.${ARTICLE_CLASS}{position:relative;overflow:clip;background:var(--card,#fff);color:var(--foreground,#000);overflow-wrap:break-word}.${ARTICLE_CLASS} img{max-width:100%;height:auto}` +
     `@scope (.${ARTICLE_CLASS}){${scoped}}` +
+    // The markup's dir attribute wins over a template's `direction`: Arabic
+    // articles copied from the English template carried direction:ltr, which
+    // put their contents rail on the left (batch 9).
+    `.${ARTICLE_CLASS} [dir=rtl]{direction:rtl!important}.${ARTICLE_CLASS} [dir=ltr]{direction:ltr!important}` +
     // An article's own "On this page" links are one line of text tall; 44px tap targets (T-19 / 16.2).
     `.${ARTICLE_CLASS} nav a[href^="#"]{display:inline-flex;align-items:center;min-height:44px}` +
     `.${ARTICLE_CLASS} .fk-table-scroll{max-width:100%;overflow-x:auto;margin-block:1rem}.${ARTICLE_CLASS} .fk-table-scroll:focus-visible{outline:3px solid var(--ring,#146676);outline-offset:3px}` +

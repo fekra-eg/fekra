@@ -142,7 +142,9 @@ export function serviceSchema(service: { title: string; summary?: string | null;
 
 /**
  * 10.9 — only emitted while the role is open. Closing a job removes the schema
- * rather than leaving an expired posting indexed.
+ * rather than leaving an expired posting indexed. A passed expiry date does
+ * too. With no expiry date set, none is claimed: the old default of 90 days
+ * after publishing told Google open roles had expired (batch 9).
  */
 export function jobPostingSchema(job: {
   title: string
@@ -158,8 +160,8 @@ export function jobPostingSchema(job: {
   organizationName: string
 }) {
   const datePosted = job.publishedAt ?? new Date().toISOString()
-  const validThrough =
-    job.validThrough ?? new Date(new Date(datePosted).getTime() + 90 * 864e5).toISOString()
+  const validThrough = job.validThrough ?? undefined
+  if (validThrough && new Date(validThrough).getTime() < Date.now()) return null
   const remote = job.workModel === 'remote'
   const country = job.countryCode ? new Intl.DisplayNames('en', { type: 'region' }).of(job.countryCode) : undefined
 

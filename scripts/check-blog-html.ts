@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { blogHtmlDocument, blogHtmlInline, cleanBlogHtml, htmlReadingMinutes, internalHref } from '../src/lib/blog-html'
+import { blogHtmlDocument, blogHtmlInline, logicalCss, cleanBlogHtml, htmlReadingMinutes, internalHref } from '../src/lib/blog-html'
 
 const source = '<!doctype html><html lang="ar" dir="rtl"><head><style>body{color:navy}.card{display:grid}@media(max-width:500px){.card{display:block}}</style></head><body style="background:#fafafa"><h2 id="intro">Hello</h2><img src="https://example.com/photo.jpg" alt="Photo"><p style="color:red">Article</p></body></html>'
 const document = blogHtmlDocument(source)
@@ -26,4 +26,6 @@ assert.equal(internalHref('/blog/x', 'en'), '/blog/x')
 const inline = blogHtmlInline('<a href="/blog/x">in</a><a href="//example.com">out</a>', 'ar').html
 assert.match(inline, /<a href="\/ar\/blog\/x">in/)
 assert.match(inline, /<a href="\/\/example.com" target="_blank" rel="noopener noreferrer">out/)
+assert.equal(logicalCss('.a{padding-left:1em;border-right:1px;text-align:left;border-top-left-radius:2px;margin-right:0}'), '.a{padding-inline-start:1em;border-inline-end:1px;text-align:start;border-top-left-radius:2px;margin-inline-end:0}')
+assert.match(blogHtmlInline('<style>.x{direction:ltr}</style><div class="x" dir="rtl">ع</div>', 'ar').css, /\[dir=rtl\]\{direction:rtl!important\}/)
 console.log('HTML preservation, document policy, script removal, fragments, and reading time passed.')

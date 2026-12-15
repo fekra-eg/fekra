@@ -46,8 +46,8 @@ test('cache-buster cleanup preserves attribution, filters and duplicate useful k
 test('legacy paths, locales and redirect chains resolve straight to their destination', () => {
   const cases = [
     ['/contact-us/?nocache=1', '/contact'],
-    ['/services/?nocache=1', '/services/hire-dedicated-developers'],
-    ['/augmented-realityar-development?nocache=1', '/services/hire-dedicated-developers'],
+    ['/services/?nocache=1', '/services'],
+    ['/augmented-realityar-development?nocache=1', '/services'],
     ['/ar/blog/building-qa-culture-that-ships?nocache=1', '/ar/services/hire-qa-engineers'],
     ['/career/old-position?nocache=1', '/careers'],
     ['/en/contact/?nocache=1', '/contact'],

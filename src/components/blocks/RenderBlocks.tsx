@@ -35,12 +35,26 @@ import type { BlockProps } from './types'
  * A reference whose section has since been removed from home is dropped rather
  * than rendered empty — a CMS edit must not be able to break another page.
  */
+const emptyTech = (block: BlockProps) => block.blockType === 'techStack' && !block.groups?.every((group) => group.items?.length)
+
 async function resolveShared(blocks: BlockProps[], locale: Locale): Promise<BlockProps[]> {
-  if (!blocks.some((block) => block.blockType === 'sharedSection')) return blocks
+  if (!blocks.some((block) => block.blockType === 'sharedSection' || emptyTech(block))) return blocks
 
   const home = await findDoc<{ layout?: BlockProps[] }>('pages', 'home', locale)
 
+  /*
+   * Most service pages carry their own copy of the Technologies block, and only
+   * the home copy was ever filled in: 71 of 76 showed "Nothing listed" on eight
+   * of nine tabs. An empty tab takes the home block's tab in the same position
+   * (names are localized, the order is the same nine), so the home list is the
+   * single source for every page, now and later.
+   */
+  const homeTech = findSharedSection('techStack', home?.layout)
   return blocks.flatMap((block) => {
+    if (emptyTech(block) && homeTech?.groups?.length) {
+      const own = block.groups ?? []
+      return [{ ...block, groups: homeTech.groups.map((group, i) => (own[i]?.items?.length ? own[i]! : group)) }]
+    }
     if (block.blockType !== 'sharedSection') return [block]
     const source = findSharedSection(block.section, home?.layout)
     return source ? [{ ...source, id: block.id ?? source.id }] : []
