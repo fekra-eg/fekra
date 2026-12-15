@@ -5,7 +5,7 @@
   "git": { "deploymentEnabled": { "main": true } },
   "functions": {
     "src/app/api/apply/route.ts": { "maxDuration": 30 },
-    "src/app/sitemap.ts": { "maxDuration": 30 }
+    "src/app/sitemap.ts": { "maxDuration": 120 }
   },
   "headers": [
     {

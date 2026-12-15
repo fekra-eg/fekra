@@ -4,8 +4,12 @@ import { DEFAULT_LOCALE, PUBLIC_LOCALES, type Locale } from '@/i18n/routing'
 import { payloadClient } from '@/lib/payload'
 import { isComingSoon } from '@/lib/site-mode'
 import { redirectsAway } from '@/lib/redirects'
-import { absoluteUrl, documentPath, type LinkableCollection } from '@/lib/urls'
+import { documentPath, type LinkableCollection } from '@/lib/urls'
+import { localizedSitemapEntries as entries } from '@/lib/sitemap'
 
+// Cached, because building it live took 8-86s and crawlers give up. Publishing
+// purges it (hooks/revalidate.ts) and the hour is the backstop. Its maxDuration
+// in vercel.json must outlast a slow database, or refreshes die and it goes stale.
 export const revalidate = 3600
 
 type Indexable = {
@@ -15,20 +19,6 @@ type Indexable = {
   hideFromSitemap?: boolean | null
   meta?: { noindex?: boolean }
   roleStatus?: string
-}
-
-/** One entry per canonical URL with its hreflang alternates (18.5 / 19.11). */
-function entry(path: string, locales: Locale[], lastModified?: string, priority = 0.7): MetadataRoute.Sitemap[number] {
-  const languages = Object.fromEntries(locales.map((l) => [l, absoluteUrl(path, l)]))
-  // Same x-default as the page head (FK-64 / DQ-14).
-  if (locales.includes(DEFAULT_LOCALE)) languages['x-default'] = absoluteUrl(path, DEFAULT_LOCALE)
-  return {
-    url: absoluteUrl(path, DEFAULT_LOCALE),
-    lastModified: lastModified ? new Date(lastModified) : undefined,
-    changeFrequency: 'weekly',
-    priority,
-    alternates: { languages },
-  }
 }
 
 const localesOf = (doc: Indexable): Locale[] => {
@@ -48,17 +38,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { docs } = await payload.find({
       collection,
       limit: 1000,
+      pagination: false, // skips a second count(*) query per collection
       depth: 0,
       locale: DEFAULT_LOCALE,
       where: { _status: { equals: 'published' } },
       // Only what the sitemap needs — this runs on every revalidation.
-      select: { slug: true, updatedAt: true, availableLocales: true, hideFromSitemap: true, meta: true, roleStatus: true },
+      select: { slug: true, updatedAt: true, availableLocales: true, hideFromSitemap: true, meta: { noindex: true }, roleStatus: true },
     })
     return docs as unknown as Indexable[]
   }
 
-  // A sitemap is worth degrading for: an unreachable CMS should not fail the
-  // whole deploy, and the next revalidation picks the real list back up.
+  // An unreachable CMS should not fail the whole deploy, so a build degrades to
+  // the static routes. At runtime it throws: Next then keeps serving the last
+  // good sitemap instead of one that drops every article and service.
   let pages: Indexable[] = []
   let posts: Indexable[] = []
   let services: Indexable[] = []
@@ -71,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       query('jobs'),
     ])
   } catch (error) {
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw error
     console.warn('sitemap: CMS unavailable, emitting static routes only —', error)
   }
 
@@ -88,8 +81,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/contact', 0.9, pageUpdated('contact')],
     ['/careers', 0.9, latest(jobs)],
   ]
-  const listings: MetadataRoute.Sitemap = LISTINGS.map(([path, priority, lastModified]) =>
-    entry(path, [...PUBLIC_LOCALES], lastModified, priority),
+  const listings: MetadataRoute.Sitemap = LISTINGS.flatMap(([path, priority, lastModified]) =>
+    entries(path, [...PUBLIC_LOCALES], lastModified, priority),
   )
   // /meeting is a redirect to Calendly, so it is owned but never listed.
   const coded = new Set(['home', 'meeting', ...LISTINGS.map(([path]) => path.slice(1))])
@@ -99,10 +92,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // noindex, hidden and closed roles never appear — the sitemap and the
       // robots directives must not contradict each other (19.11).
       .filter((doc) => !doc.meta?.noindex && !doc.hideFromSitemap && doc.roleStatus !== 'closed' && !redirectsAway(documentPath(collection, doc.slug)))
-      .map((doc) => entry(documentPath(collection, doc.slug), localesOf(doc), doc.updatedAt, priority))
+      .flatMap((doc) => entries(documentPath(collection, doc.slug), localesOf(doc), doc.updatedAt, priority))
 
   return [
-    entry('/', pages.some((page) => page.slug === 'home') ? localesOf(pages.find((page) => page.slug === 'home')!) : [...PUBLIC_LOCALES], pageUpdated('home'), 1),
+    ...entries('/', pages.some((page) => page.slug === 'home') ? localesOf(pages.find((page) => page.slug === 'home')!) : [...PUBLIC_LOCALES], pageUpdated('home'), 1),
     ...listings,
     ...fromCollection(pages.filter((p) => p.slug === 'about'), 'pages', 0.9),
     ...fromCollection(

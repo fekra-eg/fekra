@@ -47,7 +47,7 @@ export async function openai(system: string, input: unknown): Promise<Record<str
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || 'gpt-5-mini',
+      model: process.env.OPENAI_MODEL || 'gpt-6.1-terra',
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },

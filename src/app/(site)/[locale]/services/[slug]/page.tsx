@@ -7,7 +7,7 @@ import { getDictionary } from '@/i18n/getDictionary'
 import { isLocale, servesLocale, localeHref } from '@/i18n/routing'
 import { breadcrumbSchema, serviceSchema } from '@/lib/jsonld'
 import { findDoc, findDocs, getGlobal, staticSlugs } from '@/lib/payload'
-import { relatedRoleSlugs } from '@/lib/services-menu'
+import { relatedRoleSlugs, unlistedServiceSlugs } from '@/lib/services-menu'
 import { buildMetadata, notFoundMetadata } from '@/lib/seo'
 
 import type { ServiceDoc, SettingsLite } from '../../page-types'
@@ -67,10 +67,15 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
   ]
 
   // Related roles come from the approved menu group (T-17); the CMS list is the fallback.
+  // Pages outside a role group (the menu's group hubs above all) also link every
+  // service the menu leaves out, which nothing else links to.
   const relatedSlugs = relatedRoleSlugs(allServices, slug)
   const related = relatedSlugs
     ? relatedSlugs.slice(0, 6).flatMap((s) => allServices.filter((doc) => doc.slug === s))
-    : (service.relatedServices ?? []).filter((item) => typeof item === 'object')
+    : [
+        ...(service.relatedServices ?? []).filter((item) => typeof item === 'object'),
+        ...unlistedServiceSlugs(allServices).flatMap((s) => allServices.filter((doc) => doc.slug === s)),
+      ].filter((item, i, all) => item.slug !== slug && all.findIndex((other) => other.slug === item.slug) === i)
 
   // A serviceHero block carries the H1 itself; the plain header would double it.
   const hasHero = service.layout?.[0]?.blockType === 'serviceHero'

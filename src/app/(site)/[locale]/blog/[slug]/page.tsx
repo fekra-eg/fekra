@@ -20,7 +20,7 @@ import { getDictionary, t } from '@/i18n/getDictionary'
 import { isLocale, localeHref, type Locale } from '@/i18n/routing'
 import { articleSchema, breadcrumbSchema } from '@/lib/jsonld'
 import { cn } from '@/lib/cn'
-import { findDoc, findDocs, staticSlugs } from '@/lib/payload'
+import { findDoc, findDocs, localeAvailability, staticSlugs } from '@/lib/payload'
 import { buildMetadata, notFoundMetadata } from '@/lib/seo'
 import { absoluteUrl } from '@/lib/urls'
 
@@ -319,8 +319,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
   )
 }
 
-function InlineHtmlArticle({ source, locale }: { source: string; locale: Locale }) {
-  const { html, css } = blogHtmlInline(source, locale)
+async function InlineHtmlArticle({ source, locale }: { source: string; locale: Locale }) {
+  const { html, css } = blogHtmlInline(source, locale, await localeAvailability())
   return (
     <>
       <style>{css}</style>

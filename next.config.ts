@@ -101,6 +101,10 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Trailing-slash policy is a canonical signal — keep it fixed forever (18.1/18.3).
   trailingSlash: false,
+  // Next's built-in slash-strip redirect always runs before ours, so a legacy
+  // URL with a trailing slash took two hops (/contact-us/ -> /contact-us ->
+  // /contact). It is re-added as the LAST rule in redirects() below instead.
+  skipTrailingSlashRedirect: true,
 
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -184,14 +188,24 @@ const nextConfig: NextConfig = {
       }
       // Hosting must also send HTTP/apex straight here before its own
       // protocol redirects. This makes every app-owned legacy mapping final.
-      return process.env.VERCEL_ENV === 'production' && destination.startsWith('/') ? new URL(destination, SITE_URL).href : destination
+      // Same guard as siteUrl() in src/lib/urls.ts: production's env still holds
+      // the *.vercel.app alias, which sent every legacy redirect to a 404 host.
+      const origin = /\.vercel\.app/i.test(SITE_URL) ? 'https://www.fekra-egy.com' : SITE_URL
+      return process.env.VERCEL_ENV === 'production' && destination.startsWith('/') ? new URL(destination, origin).href : destination
     }
+    // Let the proxy remove historic cache-busters and resolve the final path
+    // together. Config redirects always forward the incoming query string.
+    const noCacheBuster = [{ type: 'query' as const, key: 'nocache' }]
     return [
-      ...redirectMap.map((r) => ({
-        source: r.from,
-        destination: resolve(r.to),
-        statusCode: r.permanent === false ? 307 : 301,
-      })),
+      // Each legacy path with and without a trailing slash, so both are one hop.
+      ...redirectMap.flatMap((r) =>
+        [r.from, `${r.from}/`].map((source) => ({
+          source,
+          destination: resolve(r.to),
+          statusCode: r.permanent === false ? 307 : 301,
+          missing: noCacheBuster,
+        })),
+      ),
       /*
        * Media is served straight from the bucket now (see payload.config.ts), so
        * Payload no longer answers on /cms-api/media/file/... — and every URL it
@@ -209,6 +223,9 @@ const nextConfig: NextConfig = {
             },
           ]
         : []),
+      // Next's own trailingSlash:false redirect (same pattern), now last so it
+      // can't shadow the legacy map above.
+      { source: '/:path((?!\\.well-known(?:/.*)?)(?:[^/]+/)*[^/]+)/', destination: '/:path', permanent: true, missing: noCacheBuster },
     ]
   },
 
