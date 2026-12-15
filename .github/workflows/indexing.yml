@@ -1,0 +1,26 @@
+name: Indexing audit
+# Fails (and GitHub emails the owner) when a live page cannot be indexed, is
+# linked from nowhere, or links readers to the wrong language.
+# Scheduled workflows only run from the repository's default branch.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 5 * * *'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/check-indexing.mjs https://www.fekra-egy.com '' indexing-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: indexing-audit
+          path: indexing-audit

@@ -7,9 +7,10 @@ import { redirectsAway } from '@/lib/redirects'
 import { documentPath, type LinkableCollection } from '@/lib/urls'
 import { localizedSitemapEntries as entries } from '@/lib/sitemap'
 
-// The live CDN retained a sitemap from before newly published articles.
-// Generate from the current publication state instead of caching the XML.
-export const dynamic = 'force-dynamic'
+// Cached, because building it live took 8-86s and crawlers give up. Publishing
+// purges it (hooks/revalidate.ts) and the hour is the backstop. Its maxDuration
+// in vercel.json must outlast a slow database, or refreshes die and it goes stale.
+export const revalidate = 3600
 
 type Indexable = {
   slug: string
@@ -37,17 +38,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { docs } = await payload.find({
       collection,
       limit: 1000,
+      pagination: false, // skips a second count(*) query per collection
       depth: 0,
       locale: DEFAULT_LOCALE,
       where: { _status: { equals: 'published' } },
       // Only what the sitemap needs — this runs on every revalidation.
-      select: { slug: true, updatedAt: true, availableLocales: true, hideFromSitemap: true, meta: true, roleStatus: true },
+      select: { slug: true, updatedAt: true, availableLocales: true, hideFromSitemap: true, meta: { noindex: true }, roleStatus: true },
     })
     return docs as unknown as Indexable[]
   }
 
-  // A sitemap is worth degrading for: an unreachable CMS should not fail the
-  // whole deploy, and the next revalidation picks the real list back up.
+  // An unreachable CMS should not fail the whole deploy, so a build degrades to
+  // the static routes. At runtime it throws: Next then keeps serving the last
+  // good sitemap instead of one that drops every article and service.
   let pages: Indexable[] = []
   let posts: Indexable[] = []
   let services: Indexable[] = []
@@ -60,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       query('jobs'),
     ])
   } catch (error) {
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw error
     console.warn('sitemap: CMS unavailable, emitting static routes only —', error)
   }
 

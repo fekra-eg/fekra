@@ -2,6 +2,7 @@ import arabicServices from '@/i18n/dictionaries/ar-services.json'
 import serviceLabels from '@/i18n/dictionaries/services-labels.json'
 import { availableHref, type Locale, type LocaleAvailability } from '@/i18n/routing'
 import type { ServicesMenu } from '@/components/layout/Header'
+import { redirectsAway } from '@/lib/redirects'
 
 type Service = { slug: string; title: string; menuRoles?: { label: string }[] | null }
 const groups = [
@@ -245,4 +246,14 @@ export function buildServicesMenu(services: Service[], locale: Locale, availabil
 export function relatedRoleSlugs(services: Service[], slug: string): string[] | null {
   const group = buildServicesMenu(services, 'en').find((g) => g.slug !== 'hire-in-demand-developers' && g.roles.some((role) => role.slug === slug))
   return group ? group.roles.map((role) => role.slug).filter((other) => other !== slug && other !== group.slug) : null
+}
+
+/**
+ * Services no menu group lists. Nothing else links to them, so without the
+ * links built from this they are orphans Google crawls but won't index. Derived
+ * from the menu, so a service published later is covered without any setup.
+ */
+export function unlistedServiceSlugs(services: Service[]): string[] {
+  const listed = new Set(buildServicesMenu(services, 'en').flatMap((group) => [group.slug, ...group.roles.map((role) => role.slug)]))
+  return services.map((service) => service.slug).filter((slug) => !listed.has(slug) && !redirectsAway(`/services/${slug}`))
 }

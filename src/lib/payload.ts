@@ -214,13 +214,13 @@ export async function staticSlugs(
 const CODED_PAGES = new Set(['home', 'contact', 'meeting'])
 
 /**
- * Pages and services that are not served in every public locale, keyed by
+ * Pages, services and posts that are not served in every public locale, keyed by
  * path. Links and the language switcher use it to point at the English page
  * instead of a locale URL that 404s (T-01).
  */
 export const localeAvailability = cache(async function localeAvailability(): Promise<LocaleAvailability> {
   const map: LocaleAvailability = {}
-  for (const collection of ['pages', 'services'] as const) {
+  for (const collection of ['pages', 'services', 'posts'] as const) {
     const { docs } = await findDocs<{ slug: string; availableLocales?: string[] | null }>({
       collection,
       locale: DEFAULT_LOCALE,

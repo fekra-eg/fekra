@@ -1,28 +1,31 @@
 import sanitizeHtml from 'sanitize-html'
 
-import { localeHref, type Locale } from '@/i18n/routing'
+import { availableHref, type Locale, type LocaleAvailability } from '@/i18n/routing'
 import redirectMap from '../../redirects.json'
 
 const REDIRECTS = new Map(redirectMap.map((r) => [r.from, r.to]))
-// Coded routes served in every locale; anything else keeps its English URL.
-const EVERY_LOCALE = new Set(['/', '/about', '/blog', '/careers', '/contact', '/services'])
+// Routes with translations; anything else (files, /ar/... links) keeps its URL.
+const TRANSLATED = /^\/(?:about|blog|careers|contact|services)?$|^\/(?:blog|services)\/[^/]+$/
 
 /**
  * Pasted articles link the old site absolutely (https://fekra-egy.com/contact-us/),
  * a three-hop chain. Point them straight at the final URL, in the article's
- * language where that page exists (T-07).
+ * language where that page exists (T-07). Root-relative links (/blog/x) too:
+ * left alone, every translated article linked only to English pages, so Google
+ * found almost no links to the translations.
  */
-export function internalHref(href: string, locale: Locale): string {
+export function internalHref(href: string, locale: Locale, availability?: LocaleAvailability): string {
+  if (!/^(https?:|\/)/i.test(href)) return href
   let url: URL
   try {
-    url = new URL(href)
+    url = new URL(href, 'https://www.fekra-egy.com')
   } catch {
     return href
   }
   if (!/^(www\.)?fekra-egy\.com$/i.test(url.hostname)) return href
   const clean = url.pathname.replace(/\/+$/, '') || '/'
   const path = REDIRECTS.get(clean) ?? clean
-  return `${EVERY_LOCALE.has(path) ? localeHref(locale, path) : path}${url.search}${url.hash}`
+  return `${TRANSLATED.test(path) ? availableHref(locale, path, availability) : path}${url.search}${url.hash}`
 }
 
 export const MAX_BLOG_HTML_LENGTH = 500_000
@@ -77,7 +80,7 @@ const ARTICLE_CLASS = 'fk-html-article'
  * above Tailwind's undoes preflight so the article sees browser defaults, as
  * it did in the frame. CSS is editor-supplied (trusted), as before.
  */
-export function blogHtmlInline(source: string, locale: Locale): { html: string; css: string } {
+export function blogHtmlInline(source: string, locale: Locale, availability?: LocaleAvailability): { html: string; css: string } {
   const cleaned = sanitizeHtml(cleanBlogHtml(source), {
     allowedTags: false,
     allowedAttributes: false,
@@ -87,9 +90,9 @@ export function blogHtmlInline(source: string, locale: Locale): { html: string; 
     transformTags: {
       a: (tagName, attribs) => {
         if (!attribs.href) return { tagName, attribs }
-        const href = internalHref(attribs.href, locale)
-        if (href === attribs.href) return { tagName, attribs }
-        // Same-site now, so it opens in place like every other internal link.
+        const href = internalHref(attribs.href, locale, availability)
+        if (!/^\/(?!\/)/.test(href)) return { tagName, attribs }
+        // Same-site, so it opens in place like every other internal link.
         const { target: _target, rel: _rel, ...rest } = attribs
         return { tagName, attribs: { ...rest, href } }
       },

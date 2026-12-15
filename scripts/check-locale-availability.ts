@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 
 import { availableHref, servesLocale } from '../src/i18n/routing'
-import { buildServicesMenu, relatedRoleSlugs } from '../src/lib/services-menu'
+import { buildServicesMenu, relatedRoleSlugs, unlistedServiceSlugs } from '../src/lib/services-menu'
 
 assert.equal(servesLocale(null, 'en'), true)
 assert.equal(servesLocale(null, 'de'), false)
@@ -46,4 +46,6 @@ for (const locale of ['en', 'ar', 'de'] as const) {
 }
 
 assert.deepEqual(relatedRoleSlugs(services, 'hire-react-developers'), ['hire-angular-developers'])
+// A service the menu does not list must be reported, or it is published as an orphan.
+assert.deepEqual(unlistedServiceSlugs([...services, { slug: 'consulting-training', title: 'IT Consulting', menuRoles: [] }]), ['consulting-training'])
 console.log('locale availability checks passed')

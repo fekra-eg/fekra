@@ -26,6 +26,9 @@ async function inspect(url) {
         robots: metas.filter((meta) => ['robots', 'googlebot'].includes(meta.name)).map((meta) => meta.content),
         robotsHeader: response.headers.get('x-robots-tag'),
         title: html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? null,
+        // Language-switcher links carry hreflang; they are not editorial links.
+        links: [...new Set([...html.matchAll(/<a\b[^>]*>/gi)].map(([tag]) => attrs(tag)).filter((a) => a.href && !a.hreflang)
+          .flatMap((a) => { try { return [new URL(a.href, url)] } catch { return [] } }).filter((link) => link.protocol.startsWith('http')).map((link) => link.origin + link.pathname))],
         nocacheLinks: [...new Set([...html.matchAll(/<a\b[^>]*href=["']([^"']*[?&](?:amp;)?nocache=[^"']*)/gi)].map(([, href]) => href))],
       }
     } catch (error) { return { url, status: 0, error: error.message } }
@@ -45,6 +48,10 @@ const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, xml]) =
   languages: Object.fromEntries([...xml.matchAll(/<xhtml:link\b[^>]*>/g)].map(([tag]) => attrs(tag)).map((link) => [link.hreflang, link.href])),
 }))
 if (sitemapResponse.status !== 200 || !entries.length) failures.push('Sitemap missing or empty')
+// A failed CMS read once published only the static routes, silently dropping 535 URLs.
+for (const section of ['/blog/', '/services/']) if (!entries.some((entry) => entry.url?.includes(section))) failures.push(`Sitemap lists no ${section} pages`)
+// It refreshes hourly; two days old means refreshes are failing and new pages are missing.
+if (Number(sitemapResponse.headers.get('age')) > 172800) failures.push(`Sitemap is stale: ${sitemapResponse.headers.get('age')}s old`)
 const locs = entries.map((entry) => normalize(entry.url))
 const advertised = [...new Set(entries.flatMap((entry) => [entry.url, ...Object.values(entry.languages)]).map(normalize))]
 const missingLocaleEntries = advertised.filter((url) => !locs.includes(url))
@@ -66,6 +73,29 @@ const pages = await batch(advertised, async (url) => {
   if (problems.length) failures.push(`${url}: ${problems.join(', ')}`)
   return { ...page, advertisedUrl: url, problems }
 })
+// A page only its own translations link to is an orphan: Google crawls it from
+// the sitemap, then leaves it "Crawled - currently not indexed".
+const key = (url) => new URL(url).pathname.replace(/\/$/, '') || '/'
+const language = (pathname) => pathname.match(/^\/(ar|de|fr|es)(?=\/|$)/)?.[1] ?? 'en'
+const neutral = (pathname) => pathname.replace(/^\/(ar|de|fr|es)(?=\/|$)/, '') || '/'
+const known = new Set(advertised.map(key))
+const linked = new Set()
+let crossLanguageLinks = 0
+for (const page of pages) {
+  const from = key(page.advertisedUrl)
+  const wrong = []
+  for (const link of page.links || []) {
+    if (![base, origin].includes(new URL(link).origin)) continue
+    const to = key(link)
+    if (neutral(to) !== neutral(from)) linked.add(to)
+    // The home page is exempt: legal pages cite the bare site address.
+    if (to !== '/' && language(from) !== 'en' && language(to) === 'en' && known.has(`/${language(from)}${to}`)) wrong.push(to)
+  }
+  crossLanguageLinks += wrong.length
+  if (wrong.length) failures.push(`${page.advertisedUrl}: links to English instead of its own language: ${wrong.join(', ')}`)
+}
+const orphans = [...known].filter((pathname) => !linked.has(pathname))
+for (const orphan of orphans) failures.push(`${orphan}: orphan, no other page links to it`)
 const exported = await batch(input, async (row) => {
   let url = localUrl(row.url)
   const hops = []
@@ -90,6 +120,7 @@ if (robotsResponse.status !== 200 || !robots.includes(`Sitemap: ${origin}/sitema
 const summary = {
   checkedAt: new Date().toISOString(), base, sitemapEntries: entries.length, advertisedUrls: advertised.length,
   missingLocaleEntries: missingLocaleEntries.length, pagesWithProblems: pages.filter((page) => page.problems.length).length,
+  orphans: orphans.length, crossLanguageLinks,
   exportedUrls: exported.length,
   exportClassifications: Object.fromEntries([...new Set(exported.map((row) => row.classification))].map((name) => [name, exported.filter((row) => row.classification === name).length])),
   failures,
