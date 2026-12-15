@@ -25,6 +25,7 @@ import * as migration_20261020_120000_s3_object_key from './20261020_120000_s3_o
 import * as migration_20261022_081850_payload_3_90_auth from './20261022_081850_payload_3_90_auth';
 import * as migration_20261103_140415_review_newsletter from './20261103_140415_review_newsletter';
 import * as migration_20261107_170000_restore_storage_columns from './20261107_170000_restore_storage_columns';
+import * as migration_20261215_200000_hq_address from './20261215_200000_hq_address';
 
 export const migrations = [
   {
@@ -161,5 +162,10 @@ export const migrations = [
     up: migration_20261107_170000_restore_storage_columns.up,
     down: migration_20261107_170000_restore_storage_columns.down,
     name: '20261107_170000_restore_storage_columns',
+  },
+  {
+    up: migration_20261215_200000_hq_address.up,
+    down: migration_20261215_200000_hq_address.down,
+    name: '20261215_200000_hq_address',
   },
 ];
