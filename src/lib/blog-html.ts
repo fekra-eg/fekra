@@ -134,8 +134,11 @@ export function blogHtmlInline(source: string, locale: Locale, availability?: Lo
       ? `.${ARTICLE_CLASS} :is(.fekra-sa,.sa-layout,.sa-main,.sa-rail){direction:rtl!important;text-align:start!important}` +
         `.${ARTICLE_CLASS} .sa-layout>.sa-rail{order:-1}`
       : '') +
-    // An article's own "On this page" links are one line of text tall; 44px tap targets (T-19 / 16.2).
-    `.${ARTICLE_CLASS} nav a[href^="#"]{display:inline-flex;align-items:center;min-height:44px}` +
+    // An article's own "On this page" links are one line of text tall. A 32px row
+    // (above the 24px WCAG 2.5.8 target) replaces the template's item margin;
+    // 44px plus that margin spread the contents box out (16 Dec review).
+    `.${ARTICLE_CLASS} nav a[href^="#"]{display:inline-flex;align-items:center;min-height:32px;padding-block:4px;line-height:1.35}` +
+    `.${ARTICLE_CLASS} nav li:has(>a[href^="#"]){margin-block:0}` +
     `.${ARTICLE_CLASS} .fk-table-scroll{max-width:100%;overflow-x:auto;margin-block:1rem}.${ARTICLE_CLASS} .fk-table-scroll:focus-visible{outline:3px solid var(--ring,#146676);outline-offset:3px}` +
     `.dark .${ARTICLE_CLASS},.dark .${ARTICLE_CLASS} :is(div,section,aside,header,footer,nav,table,thead,tbody,tr,th,td){background-color:var(--card)!important;color:var(--foreground)!important;border-color:var(--border)!important}` +
     `.dark .${ARTICLE_CLASS} :is(p,li,h2,h3,h4,strong,span,summary){color:var(--foreground)!important}.dark .${ARTICLE_CLASS} a{color:var(--primary)!important}.dark .${ARTICLE_CLASS} .sa-cta a{background:var(--primary)!important;color:var(--primary-foreground)!important}.dark .${ARTICLE_CLASS} :is(code,pre){background:var(--background-subtle)!important;color:var(--foreground)!important}`
