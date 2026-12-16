@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect } from 'react'
+import { readConsent, syncGoogleConsent } from '@/lib/consent'
 import Script from 'next/script'
 
 import { useConsent } from '@/lib/useConsent'
@@ -22,6 +24,13 @@ export function Analytics({
   mode: 'opt-in' | 'essential'
 }) {
   const consent = useConsent()
+
+  // Every document starts denied. Restore a returning visitor's choice
+  // before useConsent mounts the optional scripts, without renewing the cookie.
+  useEffect(() => {
+    const saved = readConsent()
+    if (mode === 'opt-in' && saved) syncGoogleConsent(saved)
+  }, [mode])
 
   if (mode === 'essential') return null
 

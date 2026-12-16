@@ -1,3 +1,4 @@
+import { jobDeadline } from './job-status'
 import type { Locale } from '@/i18n/routing'
 import { absoluteUrl, siteUrl } from './urls'
 
@@ -159,9 +160,10 @@ export function jobPostingSchema(job: {
   countryCode?: string | null
   organizationName: string
 }) {
-  const datePosted = job.publishedAt ?? new Date().toISOString()
-  const validThrough = job.validThrough ?? undefined
-  if (validThrough && new Date(validThrough).getTime() < Date.now()) return null
+  const datePosted = job.publishedAt
+  if (!datePosted || !Number.isFinite(Date.parse(datePosted))) return null
+  const validThrough = jobDeadline(job.validThrough)
+  if (validThrough && !(Date.parse(validThrough) >= Date.now())) return null
   const remote = job.workModel === 'remote'
   const country = job.countryCode ? new Intl.DisplayNames('en', { type: 'region' }).of(job.countryCode) : undefined
 

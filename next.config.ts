@@ -186,6 +186,7 @@ const nextConfig: NextConfig = {
         if (!next) break
         destination = next.to
       }
+      if (destination === '/meeting') return process.env.NEXT_PUBLIC_BOOKING_URL || 'https://calendly.com/fekra-egy-info/30min'
       // Hosting must also send HTTP/apex straight here before its own
       // protocol redirects. This makes every app-owned legacy mapping final.
       // Same guard as siteUrl() in src/lib/urls.ts: production's env still holds

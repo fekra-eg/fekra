@@ -1,3 +1,4 @@
+import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -39,6 +40,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         <ul className="mt-4 space-y-1">{services.filter((role) => (typeof role.parent === 'object' ? role.parent?.id : role.parent) === service.id).map((role) => <li key={role.slug}><Link className="inline-flex min-h-11 items-center hover:underline" href={localeHref(locale, `/services/${role.slug}`)}>{role.title}</Link></li>)}</ul>
       </li>)}
     </ul>
+    <RenderBlocks blocks={[{ blockType: 'sharedSection', section: 'techStack' }]} locale={locale} dict={dict} />
     <JsonLd data={breadcrumbSchema([{ name: dict.nav.home, path: '/' }, { name: dict.nav.services, path: '/services' }], locale)} />
   </div>
 }

@@ -128,6 +128,12 @@ export function blogHtmlInline(source: string, locale: Locale, availability?: Lo
     // articles copied from the English template carried direction:ltr, which
     // put their contents rail on the left (batch 9).
     `.${ARTICLE_CLASS} [dir=rtl]{direction:rtl!important}.${ARTICLE_CLASS} [dir=ltr]{direction:ltr!important}` +
+    // The outer html/body tags are stripped. Keep the Arabic template RTL
+    // even when an English export omitted dir or left dir=ltr on its shell.
+    (locale === 'ar'
+      ? `.${ARTICLE_CLASS} :is(.fekra-sa,.sa-layout,.sa-main,.sa-rail){direction:rtl!important;text-align:start!important}` +
+        `.${ARTICLE_CLASS} .sa-layout>.sa-rail{order:-1}`
+      : '') +
     // An article's own "On this page" links are one line of text tall; 44px tap targets (T-19 / 16.2).
     `.${ARTICLE_CLASS} nav a[href^="#"]{display:inline-flex;align-items:center;min-height:44px}` +
     `.${ARTICLE_CLASS} .fk-table-scroll{max-width:100%;overflow-x:auto;margin-block:1rem}.${ARTICLE_CLASS} .fk-table-scroll:focus-visible{outline:3px solid var(--ring,#146676);outline-offset:3px}` +

@@ -1,3 +1,4 @@
+import { isJobOpen } from '@/lib/job-status'
 import Link from 'next/link'
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import { notFound } from 'next/navigation'
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     template: 'careers',
     availableLocales: job.availableLocales,
     // A closed role stays reachable but leaves the index (10.9).
-    noindex: job.meta?.noindex || job.roleStatus === 'closed',
+    noindex: job.meta?.noindex || !isJobOpen(job),
     canonicalOverride: job.meta?.canonicalOverride,
   })
 }
@@ -57,7 +58,7 @@ export default async function JobPage({ params }: { params: Promise<{ locale: st
   if (!job) notFound()
 
   const isTalentPool = slug === 'future-opportunities'
-  const isOpen = job.roleStatus !== 'closed'
+  const isOpen = isJobOpen(job)
 
   // Other open roles, this one dropped. Fetched one over the display count so a
   // full row survives removing the current role from the results.
@@ -67,10 +68,10 @@ export default async function JobPage({ params }: { params: Promise<{ locale: st
     limit: 100,
     sort: '-publishedAt',
     where: { roleStatus: { equals: 'open' } },
-    select: { title: true, slug: true, summary: true, location: true, workModel: true, employmentType: true },
+    select: { title: true, slug: true, summary: true, location: true, workModel: true, employmentType: true, roleStatus: true, validThrough: true },
   })
   // Every other open role, not the first few (FK-60).
-  const related = siblings.filter((other) => other.slug !== job.slug && other.slug !== 'future-opportunities')
+  const related = siblings.filter((other) => isJobOpen(other) && other.slug !== job.slug && other.slug !== 'future-opportunities')
 
   return (
     <>
@@ -125,9 +126,9 @@ export default async function JobPage({ params }: { params: Promise<{ locale: st
         <div className={`${styles.container} ${styles.detailWrap}`}>
           <div className={styles.jobBody}>
             <CareerDescription job={job} locale={locale} />
-            <div id="apply" className="scroll-mt-28">
+            {isOpen && <div id="apply" className="scroll-mt-28">
               <CareerApplication job={job} dict={dict} locale={locale} kind={slug === 'internship-program' ? 'internship' : slug === 'future-opportunities' ? 'future' : 'job'} />
-            </div>
+            </div>}
           </div>
         </div>
       </div>
