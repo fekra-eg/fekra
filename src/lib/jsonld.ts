@@ -38,7 +38,7 @@ export function organizationSchema(settings: {
     description:
       'Fekra Technologies is a software outsourcing company in Egypt providing vetted developers, dedicated engineering teams and custom software development.',
     slogan: settings.tagline ?? undefined,
-    foundingDate: '2017',
+    foundingDate: '2018',
     areaServed: [...new Set(settings.offices?.map((o) => o.countryCode).filter(Boolean))],
     url: siteUrl(),
     // On-domain and the same mark as the favicon, so Search shows one brand
