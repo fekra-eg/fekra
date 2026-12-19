@@ -31,12 +31,12 @@ export function organizationSchema(settings: {
     '@type': 'Organization',
     '@id': `${siteUrl()}/#organization`,
     // Same name as the WebSite node so Google sees one consistent brand.
-    name: 'Fekra Tech',
+    name: 'Fekra Technologies',
     alternateName: settings.siteName ?? undefined,
     legalName: settings.legalName ?? undefined,
     // A sentence about the company, not the tagline (T-08).
     description:
-      'Fekra Tech is a software outsourcing company in Egypt providing vetted developers, dedicated engineering teams and custom software development.',
+      'Fekra Technologies is a software outsourcing company in Egypt providing vetted developers, dedicated engineering teams and custom software development.',
     slogan: settings.tagline ?? undefined,
     foundingDate: '2017',
     areaServed: [...new Set(settings.offices?.map((o) => o.countryCode).filter(Boolean))],
@@ -74,8 +74,8 @@ export function websiteSchema(locale: Locale) {
     '@id': `${siteUrl()}/#website`,
     url: siteUrl(),
     // Google's site name (the label above the result) comes from here (19.4).
-    name: 'Fekra Tech',
-    alternateName: ['FekraTech', 'FEKRA', 'فكرة تك', 'فكرة'],
+    name: 'Fekra Technologies',
+    alternateName: ['Fekra Tech', 'FekraTech', 'FEKRA', 'فكرة تك', 'فكرة'],
     inLanguage: locale,
     publisher: { '@id': `${siteUrl()}/#organization` },
   }

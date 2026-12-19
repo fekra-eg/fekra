@@ -8,7 +8,7 @@ import { ImageResponse } from 'next/og'
  */
 const TEMPLATES = {
   'services.png': { eyebrow: 'Services', title: 'Hire vetted developers and dedicated engineering teams' },
-  'careers.png': { eyebrow: 'Careers', title: 'Build your engineering career with Fekra Tech' },
+  'careers.png': { eyebrow: 'Careers', title: 'Build your engineering career with Fekra Technologies' },
   'blog.png': { eyebrow: 'Blog', title: 'Insights on software outsourcing and engineering teams' },
 } as const
 
@@ -44,7 +44,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img> only */}
           <img src={logo} width={88} height={88} alt="" />
-          <span style={{ fontSize: 40, fontWeight: 700 }}>Fekra Tech</span>
+          <span style={{ fontSize: 40, fontWeight: 700 }}>Fekra Technologies</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <span style={{ fontSize: 30, fontWeight: 700, color: '#146676', textTransform: 'uppercase', letterSpacing: 4 }}>{copy.eyebrow}</span>

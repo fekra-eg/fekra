@@ -17,7 +17,7 @@ type SeoInput = {
   type?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
-  /** false = emit `title` as-is, without the `| Fekra Tech` suffix (home page). */
+  /** false = emit `title` as-is, without the `| Fekra Technologies` suffix (home page). */
   brand?: boolean
   /** Share card for pages without their own image (T-18). */
   template?: 'services' | 'careers' | 'blog'
@@ -35,11 +35,11 @@ const OG_LOCALE: Record<Locale, string> = { en: 'en_US', ar: 'ar_EG', de: 'de_DE
 
 const DEFAULT_OG_IMAGE = { url: '/images/og-default.jpg', width: 1200, height: 630 }
 const DEFAULT_OG_ALT: Record<Locale, string> = {
-  en: 'Fekra Tech — vetted engineering teams from Egypt',
-  ar: 'Fekra Tech — فرق هندسية مختارة بعناية من مصر',
-  de: 'Fekra Tech — geprüfte Engineering-Teams aus Ägypten',
-  fr: 'Fekra Tech — des équipes d’ingénieurs vérifiées depuis l’Égypte',
-  es: 'Fekra Tech — equipos de ingeniería verificados desde Egipto',
+  en: 'Fekra Technologies — vetted engineering teams from Egypt',
+  ar: 'Fekra Technologies — فرق هندسية مختارة بعناية من مصر',
+  de: 'Fekra Technologies — geprüfte Engineering-Teams aus Ägypten',
+  fr: 'Fekra Technologies — des équipes d’ingénieurs vérifiées depuis l’Égypte',
+  es: 'Fekra Technologies — equipos de ingeniería verificados desde Egipto',
 }
 
 export function buildMetadata({
@@ -68,7 +68,7 @@ export function buildMetadata({
 
   const canonical = canonicalOverride || absoluteUrl(path, locale)
   const unbrandedTitle = title.replace(/(?:\s*\|\s*(?:FEKRA|Fekra\s?Tech))+$/i, '').trim()
-  const brandedTitle = brand ? `${unbrandedTitle} | Fekra Tech` : unbrandedTitle
+  const brandedTitle = brand ? `${unbrandedTitle} | Fekra Technologies` : unbrandedTitle
   // Every page gets a share card (FK-33); JPG because LinkedIn's WebP support is unreliable.
   const fallback = template ? { ...DEFAULT_OG_IMAGE, url: `/og/${template}.png` } : DEFAULT_OG_IMAGE
   const card = image?.url ? image : { ...fallback, alt: DEFAULT_OG_ALT[locale] ?? DEFAULT_OG_ALT.en }
@@ -90,7 +90,7 @@ export function buildMetadata({
       title: brandedTitle,
       description,
       url: canonical,
-      siteName: 'Fekra Tech',
+      siteName: 'Fekra Technologies',
       locale: OG_LOCALE[locale],
       alternateLocale: published.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
       images: ogImage,
@@ -102,6 +102,6 @@ export function buildMetadata({
 
 /** Fallback metadata for a route whose document is missing — never a soft 404 (18.12). */
 export const notFoundMetadata: Metadata = {
-  title: { absolute: 'Page not found | Fekra Tech' },
+  title: { absolute: 'Page not found | Fekra Technologies' },
   robots: { index: false, follow: false },
 }

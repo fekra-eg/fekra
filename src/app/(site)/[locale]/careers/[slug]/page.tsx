@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const [job, dict] = await Promise.all([findDoc<JobDoc>('jobs', slug, locale), getDictionary(locale)])
   if (!job) return notFoundMetadata
 
-  // One pattern for every role (T-11): "<role> – Careers | Fekra Tech". CMS titles
+  // One pattern for every role (T-11): "<role> – Careers | Fekra Technologies". CMS titles
   // carried their own "| FEKRA Careers" / "| FEKRA Jobs" suffixes.
   const role = (job.meta?.title ?? job.title).replace(/\s*[|–-]\s*(FEKRA|Fekra\s?Tech)\b.*$/i, '').trim()
 
@@ -165,7 +165,7 @@ export default async function JobPage({ params }: { params: Promise<{ locale: st
                   workModel: job.workModel,
                   city: job.city,
                   countryCode: job.countryCode,
-                  organizationName: 'Fekra Tech',
+                  organizationName: 'Fekra Technologies',
                 }),
               ]
             : []),
