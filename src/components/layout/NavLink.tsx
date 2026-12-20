@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { isActivePath, splitLocale } from '@/i18n/routing'
+import { isActivePath } from '@/i18n/routing'
 import { cn } from '@/lib/cn'
 import type { ResolvedLink } from '@/lib/resolveLink'
 
@@ -28,8 +28,8 @@ export function NavLink({ link, hasChildren }: { link: ResolvedLink; hasChildren
       )
   const label = <>{link.label}{hasChildren ? <ChevronDown className="size-[13px]" aria-hidden /> : null}</>
 
-  // Services now has an index page as well as a dropdown.
-  if (hasChildren && splitLocale(link.href).rest !== '/services') {
+  // Services has no page of its own: the label only opens the dropdown.
+  if (hasChildren) {
     // fk-link: hover like the other nav links, not the global button fill.
     // No focus on mouse click, so the panel follows hover only; Tab still opens it.
     return <button type="button" aria-haspopup="true" onMouseDown={(event) => event.preventDefault()} data-analytics-id={link.analyticsId} className={cn(className, 'fk-link cursor-pointer bg-transparent hover:!text-primary')}>{label}</button>

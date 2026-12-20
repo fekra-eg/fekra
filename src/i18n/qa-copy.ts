@@ -70,38 +70,33 @@ export const homeDescription: Record<Locale, string> = {
 }
 
 /** Title + meta description of the pages we want as Google sitelinks. */
-type Sitelink = 'services' | 'about' | 'blog' | 'contact' | 'careers'
+type Sitelink = 'about' | 'blog' | 'contact' | 'careers'
 export const sitelinkCopy: Record<Locale, Record<Sitelink, { title: string; description: string }>> = {
   en: {
-    services: { title: 'Services', description: 'Hire dedicated developers, QA, DevOps and AI engineers through Fekra Technologies: staff augmentation, dedicated teams and software outsourcing.' },
     about: { title: 'About Us', description: 'Meet Fekra Technologies, the Egypt-based software outsourcing partner. Learn who we are, how we vet engineers and how we build dedicated teams.' },
     blog: { title: 'Blog', description: 'Practical guides on staff augmentation, dedicated teams, outsourcing contracts and hiring remote developers, from the Fekra Technologies team.' },
     contact: { title: 'Contact Us', description: 'Talk to Fekra Technologies about your team or project. Send a message, book a call or reach our offices by phone or email.' },
     careers: { title: 'Careers', description: 'Join Fekra Technologies. See open engineering roles, internships and future opportunities, and apply online with your CV.' },
   },
   ar: {
-    services: { title: 'الخدمات', description: 'وظّف مطورين مخصّصين ومهندسي جودة وDevOps وذكاء اصطناعي مع فكرة تكنولوجيز: توسيع الفريق والفرق المخصّصة وتعهيد البرمجيات.' },
     about: { title: 'من نحن', description: 'تعرّف على فكرة تكنولوجيز، شريك تعهيد البرمجيات من مصر: من نحن، وكيف نختار المهندسين، وكيف نبني الفرق المخصّصة.' },
     blog: { title: 'المدونة', description: 'أدلة عملية عن توسيع الفريق والفرق المخصّصة وعقود التعهيد وتوظيف المطورين عن بُعد، من فريق فكرة تكنولوجيز.' },
     contact: { title: 'تواصل معنا', description: 'تواصل مع فكرة تكنولوجيز بشأن فريقك أو مشروعك: أرسل رسالة، أو احجز مكالمة، أو اتصل بمكاتبنا هاتفيًا أو عبر البريد.' },
     careers: { title: 'الوظائف', description: 'انضم إلى فكرة تكنولوجيز. اطّلع على الوظائف الهندسية المتاحة والتدريب والفرص المستقبلية، وقدّم سيرتك الذاتية عبر الإنترنت.' },
   },
   de: {
-    services: { title: 'Leistungen', description: 'Dedizierte Entwickler, QA-, DevOps- und KI-Engineers mit Fekra Technologies: Staff Augmentation, dedizierte Teams und Software-Outsourcing.' },
     about: { title: 'Über uns', description: 'Lernen Sie Fekra Technologies kennen, Ihren Software-Outsourcing-Partner aus Ägypten: wer wir sind, wie wir Engineers prüfen und Teams aufbauen.' },
     blog: { title: 'Blog', description: 'Praxisleitfäden zu Staff Augmentation, dedizierten Teams, Outsourcing-Verträgen und der Einstellung von Remote-Entwicklern.' },
     contact: { title: 'Kontakt', description: 'Sprechen Sie mit Fekra Technologies über Ihr Team oder Projekt: Nachricht senden, Termin buchen oder unsere Büros per Telefon oder E-Mail erreichen.' },
     careers: { title: 'Karriere', description: 'Werden Sie Teil von Fekra Technologies: offene Engineering-Stellen, Praktika und künftige Chancen. Bewerben Sie sich online mit Ihrem Lebenslauf.' },
   },
   fr: {
-    services: { title: 'Services', description: 'Recrutez des développeurs dédiés et des ingénieurs QA, DevOps et IA avec Fekra Technologies : renfort d’équipe, équipes dédiées et externalisation.' },
     about: { title: 'À propos', description: 'Découvrez Fekra Technologies, partenaire d’externalisation logicielle basé en Égypte : qui nous sommes, comment nous sélectionnons nos ingénieurs.' },
     blog: { title: 'Blog', description: 'Guides pratiques sur le renfort d’équipe, les équipes dédiées, les contrats d’externalisation et le recrutement de développeurs à distance.' },
     contact: { title: 'Contact', description: 'Parlez à Fekra Technologies de votre équipe ou de votre projet : envoyez un message, réservez un appel ou contactez nos bureaux.' },
     careers: { title: 'Carrières', description: 'Rejoignez Fekra Technologies : postes d’ingénierie ouverts, stages et opportunités futures. Postulez en ligne avec votre CV.' },
   },
   es: {
-    services: { title: 'Servicios', description: 'Contrata desarrolladores dedicados e ingenieros de QA, DevOps e IA con Fekra Technologies: ampliación de equipos, equipos dedicados y outsourcing.' },
     about: { title: 'Sobre nosotros', description: 'Conoce Fekra Technologies, socio de outsourcing de software con sede en Egipto: quiénes somos y cómo seleccionamos a nuestros ingenieros.' },
     blog: { title: 'Blog', description: 'Guías prácticas sobre ampliación de equipos, equipos dedicados, contratos de outsourcing y contratación de desarrolladores remotos.' },
     contact: { title: 'Contacto', description: 'Habla con Fekra Technologies sobre tu equipo o proyecto: envía un mensaje, reserva una llamada o contacta con nuestras oficinas.' },
