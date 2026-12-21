@@ -47,7 +47,7 @@ export async function getDashboard(req: PayloadRequest, days: DashboardRange) {
   const own = { req, overrideAccess: false, depth: 0, pagination: false } as const
 
   // ponytail: scans whole submission tables; add a date bound + separate totals past ~100k rows.
-  const [counts, perJob, messages, applications, jobs] = await Promise.all([
+  const [counts, messages, applications, jobs] = await Promise.all([
     payload.db.drizzle.execute(sql`
       select 'messages' as kind, status::text as status, to_char(created_at at time zone ${sql.raw(`'${TIMEZONE}'`)}, 'YYYY-MM-DD') as day, count(*)::int as count
         from contact_submissions group by 1, 2, 3
@@ -61,8 +61,8 @@ export async function getDashboard(req: PayloadRequest, days: DashboardRange) {
       union all select 'posts', _status::text, null, count(*)::int from posts group by 1, 2
       union all select 'services', _status::text, null, count(*)::int from services group by 1, 2
       union all select 'jobs', _status::text, null, count(*)::int from jobs group by 1, 2
+      union all select 'role', job_id::text, null, count(*)::int from job_applications group by 1, 2
     `),
-    payload.db.drizzle.execute(sql`select job_id, count(*)::int as count from job_applications group by job_id`),
     payload.find({
       ...own, collection: 'contact-submissions', where: { status: { equals: 'new' } }, sort: '-createdAt', limit: 5,
       select: { fullName: true, email: true, company: true, subject: true, status: true, createdAt: true },
@@ -82,7 +82,7 @@ export async function getDashboard(req: PayloadRequest, days: DashboardRange) {
   const rows = counts.rows as CountRow[]
   const now = new Date()
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE }).format(now)
-  const applicants = new Map((perJob.rows as { job_id: number; count: number }[]).map((row) => [row.job_id, row.count]))
+  const applicants = new Map(rows.filter((row) => row.kind === 'role').map((row) => [Number(row.status), row.count]))
   const { daily: messageDays, ...messageStats } = summarize(rows, 'messages', MESSAGE_STATUSES, today, days)
   const { daily: applicationDays, ...applicationStats } = summarize(rows, 'applications', APPLICATION_STATUSES, today, days)
   const { daily: _unused, ...subscriberStats } = summarize(rows, 'subscribers', ['pending', 'subscribed', 'unsubscribed'], today, days)
