@@ -1,7 +1,7 @@
 import type { Dictionary } from '@/i18n/getDictionary'
 import type { Locale } from '@/i18n/routing'
 import { findDoc } from '@/lib/payload'
-import { findSharedSection } from '@/lib/shared-sections'
+import { findSharedSection, serviceTechnologies } from '@/lib/shared-sections'
 import { certificationHeading, talentStatement } from '@/i18n/qa-copy'
 
 import { BookingSection } from './BookingSection'
@@ -63,9 +63,9 @@ export async function RenderBlocks({
   dict: Dictionary
   context?: { offices?: unknown[]; calendlyUrl?: string | null; servicePage?: boolean }
 }) {
-  if (!blocks?.length) return null
+  if (!blocks?.length && !context?.servicePage) return null
 
-  let layout = await resolveShared(blocks, locale)
+  let layout = await resolveShared(blocks ?? [], locale)
   layout = layout.map((block) => {
     if (block.blockType !== 'logoCloud') return block
     if (block.variant === 'badges' && ['& Certifications', 'وشهاداتنا', 'والشهادات', '& Zertifizierungen', 'y certificaciones'].includes(block.heading ?? '')) return { ...block, eyebrow: null, heading: certificationHeading[locale] }
@@ -77,8 +77,9 @@ export async function RenderBlocks({
   })
   // All service layouts reuse the current home testimonials, including future
   // service pages. Remove old copies so the shared section is rendered once.
-  if (context?.servicePage || blocks.some((block) => block.blockType === 'serviceHero')) {
+  if (context?.servicePage || blocks?.some((block) => block.blockType === 'serviceHero')) {
     const home = await findDoc<{ layout?: BlockProps[] }>('pages', 'home', locale)
+    layout = serviceTechnologies(layout, findSharedSection('techStack', home?.layout))
     const faq = findSharedSection('faq', home?.layout)
     // Role pages keep their own questions (anchor `role-faq`, from seed:role-pages).
     if (faq) layout = layout.map((block) =>

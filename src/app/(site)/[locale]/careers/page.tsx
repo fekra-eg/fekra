@@ -1,3 +1,4 @@
+import { isJobOpen } from '@/lib/job-status'
 import Image from 'next/image'
 import { sitelinkCopy } from '@/i18n/qa-copy'
 import { notFound } from 'next/navigation'
@@ -44,7 +45,7 @@ export default async function CareersIndex({ params }: { params: Promise<{ local
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
-  const [dict, { docs }, settings] = await Promise.all([
+  const [dict, { docs: candidates }, settings] = await Promise.all([
     getDictionary(locale),
     findDocs<JobDoc>({
       collection: 'jobs',
@@ -56,6 +57,7 @@ export default async function CareersIndex({ params }: { params: Promise<{ local
     getGlobal<SettingsLite>('site-settings', locale),
   ])
 
+  const docs = candidates.filter((job) => isJobOpen(job))
   const copy = careersCopy[locale]
   const hasInternship = docs.some((job) => job.slug === 'internship-program')
   const hasFuture = docs.some((job) => job.slug === 'future-opportunities')

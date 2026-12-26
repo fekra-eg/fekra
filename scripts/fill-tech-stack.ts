@@ -51,6 +51,7 @@ const TECHNOLOGIES: Record<string, [string, string][]> = {
     ['Python', 'python-original'],
     ['Django', 'django-plain'],
     ['FastAPI', 'fastapi-original'],
+    ['Laravel', 'laravel-original'],
   ],
   Mobile: [
     ['Swift', 'swift-original'],

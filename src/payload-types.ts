@@ -876,7 +876,7 @@ export interface Job {
   countryCode?: string | null;
   city?: string | null;
   /**
-   * Schema expiry. Blank = 90 days after publish.
+   * Last day the role is open. Blank = open until the role is closed. After this date the job is removed from Google for Jobs.
    */
   validThrough?: string | null;
   availableLocales?: ('en' | 'ar' | 'de' | 'fr' | 'es')[] | null;

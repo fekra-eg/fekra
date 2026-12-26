@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect } from 'react'
+import { readConsent, syncGoogleConsent } from '@/lib/consent'
 import Script from 'next/script'
 
 import { useConsent } from '@/lib/useConsent'
@@ -22,6 +24,13 @@ export function Analytics({
   mode: 'opt-in' | 'essential'
 }) {
   const consent = useConsent()
+
+  // Every document starts denied. Restore a returning visitor's choice
+  // before useConsent mounts the optional scripts, without renewing the cookie.
+  useEffect(() => {
+    const saved = readConsent()
+    if (mode === 'opt-in' && saved) syncGoogleConsent(saved)
+  }, [mode])
 
   if (mode === 'essential') return null
 
@@ -46,6 +55,15 @@ j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNo
             {`gtag('js', new Date());gtag('config','${ga4Id}',{send_page_view:true});`}
           </Script>
         </>
+      ) : null}
+
+      {/* Microsoft Clarity session recordings — analytics consent only. */}
+      {analyticsAllowed ? (
+        <Script id="clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zyy559hqwo");`}
+        </Script>
       ) : null}
 
       {marketingAllowed && linkedinPartnerId ? (

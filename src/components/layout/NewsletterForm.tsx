@@ -16,6 +16,8 @@ export function NewsletterForm({ dict, locale }: { dict: Dictionary; locale: Loc
   const { errors, valid, validate, onFieldEvent } = useFormValidation('newsletter')
   const [botReady, setBotReady] = useState(false)
   const [verification, setVerification] = useState(0)
+  // The bot check is taller than the rest of the footer row, so it only opens once the form is used.
+  const [engaged, setEngaged] = useState(false)
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -45,7 +47,7 @@ export function NewsletterForm({ dict, locale }: { dict: Dictionary; locale: Loc
   }
 
   return (
-    <form method="post" action="/api/newsletter" onSubmit={onSubmit} onChange={onFieldEvent} onBlur={onFieldEvent} className="flex w-full max-w-md flex-wrap gap-2">
+    <form method="post" action="/api/newsletter" onSubmit={onSubmit} onFocus={() => setEngaged(true)} onChange={(event) => { setEngaged(true); onFieldEvent(event) }} onBlur={onFieldEvent} className="flex w-full max-w-md flex-wrap gap-2">
       <label htmlFor="newsletter-email" className="sr-only">
         {dict.form.email}
       </label>
@@ -72,7 +74,7 @@ export function NewsletterForm({ dict, locale }: { dict: Dictionary; locale: Loc
         <span>{newsletterCopy[locale].consent}</span>
       </label>
       {errors.consent ? <p id="newsletter-consent-error" role="alert" className="w-full text-sm text-danger-600">{dict.form.errors.required}</p> : null}
-      <div className="mt-2 w-full"><BotVerification key={verification} locale={locale} action="newsletter" onReady={setBotReady} /></div>
+      {engaged ? <div className="mt-2 w-full"><BotVerification key={verification} locale={locale} action="newsletter" onReady={setBotReady} /></div> : null}
       {state === 'error' ? (
         <p role="alert" className="w-full text-sm text-danger-600">
           {dict.form.error}

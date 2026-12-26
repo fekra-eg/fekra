@@ -208,7 +208,7 @@ export function Footer({
       </div>
 
       {data.newsletter?.enabled ? (
-        <div className="container-site grid items-center gap-6 pb-12 sm:gap-10 sm:pb-16 lg:grid-cols-2">
+        <div className="container-site grid items-start gap-6 pb-12 sm:gap-10 sm:pb-16 lg:grid-cols-2">
           <div className="flex items-start gap-6">
             <Image
               aria-hidden

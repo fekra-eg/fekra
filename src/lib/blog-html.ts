@@ -73,6 +73,17 @@ export function htmlReadingMinutes(source: string): number {
 const ARTICLE_CLASS = 'fk-html-article'
 
 /**
+ * Physical left/right in an article's CSS become start/end, so one template
+ * lays out English and Arabic alike: list indents, callout borders and table
+ * text follow the reading direction. Identical in left-to-right articles.
+ */
+export function logicalCss(css: string): string {
+  return css
+    .replace(/\b(padding|margin|border)-(left|right)\b/g, (_, prop: string, side: string) => `${prop}-inline-${side === 'left' ? 'start' : 'end'}`)
+    .replace(/\btext-align\s*:\s*(left|right)\b/g, (_, side: string) => `text-align:${side === 'left' ? 'start' : 'end'}`)
+}
+
+/**
  * Same article, rendered into the page instead of an iframe: srcdoc content is
  * invisible to crawlers, so the post indexed as title + summary only (FK-06).
  * The article's CSS is confined with @scope, its page-level selectors
@@ -106,15 +117,28 @@ export function blogHtmlInline(source: string, locale: Locale, availability?: Lo
   const tableLabel: Record<Locale, string> = { en: 'Scrollable table', ar: 'جدول قابل للتمرير', de: 'Scrollbare Tabelle', fr: 'Tableau défilant', es: 'Tabla desplazable' }
   const html = (body.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? body).replace(/<\/?html[^>]*>/gi, '')
     .replace(/<table\b[\s\S]*?<\/table>/gi, (table) => `<div class="fk-table-scroll" tabindex="0" role="region" aria-label="${tableLabel[locale]}">${table}</div>`)
-  const scoped = styles.replace(/([^{}]+)\{/g, (_, selector: string) =>
+  const scoped = logicalCss(styles).replace(/([^{}]+)\{/g, (_, selector: string) =>
     `${selector.replace(/:root\b|\bhtml\b|\bbody\b/g, ':scope').replace(/\bh1\b/g, '.fk-article-title')}{`,
   )
   const css =
     `@layer fk-article-reset{.${ARTICLE_CLASS} *{all:revert}}` +
     `.${ARTICLE_CLASS}{position:relative;overflow:clip;background:var(--card,#fff);color:var(--foreground,#000);overflow-wrap:break-word}.${ARTICLE_CLASS} img{max-width:100%;height:auto}` +
     `@scope (.${ARTICLE_CLASS}){${scoped}}` +
-    // An article's own "On this page" links are one line of text tall; 44px tap targets (T-19 / 16.2).
-    `.${ARTICLE_CLASS} nav a[href^="#"]{display:inline-flex;align-items:center;min-height:44px}` +
+    // The markup's dir attribute wins over a template's `direction`: Arabic
+    // articles copied from the English template carried direction:ltr, which
+    // put their contents rail on the left (batch 9).
+    `.${ARTICLE_CLASS} [dir=rtl]{direction:rtl!important}.${ARTICLE_CLASS} [dir=ltr]{direction:ltr!important}` +
+    // The outer html/body tags are stripped. Keep the Arabic template RTL
+    // even when an English export omitted dir or left dir=ltr on its shell.
+    (locale === 'ar'
+      ? `.${ARTICLE_CLASS} :is(.fekra-sa,.sa-layout,.sa-main,.sa-rail){direction:rtl!important;text-align:start!important}` +
+        `.${ARTICLE_CLASS} .sa-layout>.sa-rail{order:-1}`
+      : '') +
+    // An article's own "On this page" links are one line of text tall. A 32px row
+    // (above the 24px WCAG 2.5.8 target) replaces the template's item margin;
+    // 44px plus that margin spread the contents box out (16 Dec review).
+    `.${ARTICLE_CLASS} nav a[href^="#"]{display:inline-flex;align-items:center;min-height:32px;padding-block:4px;line-height:1.35}` +
+    `.${ARTICLE_CLASS} nav li:has(>a[href^="#"]){margin-block:0}` +
     `.${ARTICLE_CLASS} .fk-table-scroll{max-width:100%;overflow-x:auto;margin-block:1rem}.${ARTICLE_CLASS} .fk-table-scroll:focus-visible{outline:3px solid var(--ring,#146676);outline-offset:3px}` +
     `.dark .${ARTICLE_CLASS},.dark .${ARTICLE_CLASS} :is(div,section,aside,header,footer,nav,table,thead,tbody,tr,th,td){background-color:var(--card)!important;color:var(--foreground)!important;border-color:var(--border)!important}` +
     `.dark .${ARTICLE_CLASS} :is(p,li,h2,h3,h4,strong,span,summary){color:var(--foreground)!important}.dark .${ARTICLE_CLASS} a{color:var(--primary)!important}.dark .${ARTICLE_CLASS} .sa-cta a{background:var(--primary)!important;color:var(--primary-foreground)!important}.dark .${ARTICLE_CLASS} :is(code,pre){background:var(--background-subtle)!important;color:var(--foreground)!important}`

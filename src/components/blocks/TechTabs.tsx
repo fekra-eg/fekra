@@ -21,7 +21,9 @@ export type TechGroup = {
  * for the selected group only — nine hidden grids of logos would cost every
  * visitor the download for content most never open.
  */
-export function TechTabs({ groups }: { groups: TechGroup[] }) {
+export function TechTabs({ groups: all }: { groups: TechGroup[] }) {
+  // A tab with nothing in it is never shown: no "Nothing listed" dead ends.
+  const groups = all.filter((group) => group.items.length)
   const [active, setActive] = useState(0)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const id = useId()
@@ -87,8 +89,7 @@ export function TechTabs({ groups }: { groups: TechGroup[] }) {
         tabIndex={0}
         className="rounded-b-3xl bg-tab-panel px-3 py-8 sm:px-5 sm:py-14 dark:bg-card"
       >
-        {group.items.length ? (
-          <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-10 sm:gap-y-10 lg:grid-cols-4">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-10 sm:gap-y-10 lg:grid-cols-4">
             {group.items.map((item) => (
               <li key={item.name} className="flex min-w-0 flex-col items-center gap-2 text-center sm:gap-4">
                 {/*
@@ -135,11 +136,6 @@ export function TechTabs({ groups }: { groups: TechGroup[] }) {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-center text-ink-500 dark:text-muted-foreground">
-            Nothing listed for {group.name} yet.
-          </p>
-        )}
       </div>
     </div>
   )

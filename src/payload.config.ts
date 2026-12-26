@@ -28,6 +28,7 @@ import { Services } from './payload/collections/Services'
 import { ApplicantFiles, ContactSubmissions, JobApplications } from './payload/collections/Submissions'
 import { Users } from './payload/collections/Users'
 import { NewsletterSubscribers } from './payload/collections/NewsletterSubscribers'
+import { dashboardEndpoint } from './payload/dashboard'
 import { Footer, Header, SiteSettings } from './payload/globals'
 import { documentPath, siteUrl, type LinkableCollection } from './lib/urls'
 import { isLocalDatabase } from './lib/site-mode'
@@ -119,6 +120,8 @@ export default buildConfig({
       ],
     },
     components: {
+      beforeLogin: ['@/components/admin/LoginIntro#LoginIntro'],
+      views: { dashboard: { Component: '@/components/admin/DashboardOverview#DashboardOverview' } },
       graphics: {
         Logo: '@/payload/admin/Logo#Logo',
         Icon: '@/payload/admin/Logo#Icon',
@@ -150,6 +153,8 @@ export default buildConfig({
   ],
 
   globals: [Header, Footer, SiteSettings],
+
+  endpoints: [dashboardEndpoint],
 
   /**
    * 14.1/14.10 — every localized field is stored per locale, so editing Arabic
@@ -214,8 +219,10 @@ export default buildConfig({
         process.env.DATABASE_POOL_MAX ??
           (process.env.NEXT_PHASE === 'phase-production-build' ? 8 : process.env.VERCEL ? 10 : 4),
       ),
-      // Give connections back to the pooler quickly once idle.
-      idleTimeoutMillis: 10_000,
+      // Give connections back to the pooler quickly once idle. Not on a developer's
+      // machine: reconnecting to Supabase from Cairo made the first click after a
+      // 10s pause take 5.3s instead of 0.4s (measured 22 Dec 2026).
+      idleTimeoutMillis: process.env.NODE_ENV === 'development' ? 600_000 : 10_000,
       /*
        * When Supavisor stalls it can drop a backend without the FIN ever
        * reaching us, leaving a half-open socket that pg still counts as a live

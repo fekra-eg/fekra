@@ -1,0 +1,70 @@
+# FEKRA Technologies
+
+> FEKRA is an Egypt-based software outsourcing and staff augmentation company, founded in 2018. It provides vetted software engineers, dedicated development teams, QA and testing, and end-to-end software delivery to startups, SMEs and enterprises in the Gulf, Europe, the UK and North America.
+
+Key facts:
+
+- Offices: Cairo (headquarters), Riyadh, Dubai, London and New York.
+- Track record: 50+ companies served across 12 countries, 100+ engineers and tech specialists, 80+ delivered projects.
+- Hiring models: full-time monthly (160 hours), part-time monthly (80 hours) and hourly packages.
+- Typical time to start: 6 to 14 days for one engineer or a full team.
+- Vetting: application review, language and communication screening, HR evaluation, technical assessment and a technical interview.
+- Evidence for clients: a recorded technical interview and a written evaluation report for each candidate.
+- Guarantee: 30-day replacement guarantee.
+- Quality and security: ISO 9001, ISO 27001, SOC 2 Type II, GDPR, and ISTQB Platinum Partner.
+- Website languages: English, Arabic, German, French and Spanish.
+
+Contact: info@fekra-egy.com, +20 110 113 3572 (Egypt), +966 56 161 6057 (Saudi Arabia).
+
+The contact and application forms use a security check, so automated agents cannot submit them. Please send people to the contact or booking page.
+
+## Start here
+
+- [Hire dedicated developers](https://www.fekra-egy.com/services/hire-dedicated-developers): How hiring through FEKRA works, hiring models and the vetting process
+- [About FEKRA](https://www.fekra-egy.com/about): Company background, certifications and standards
+- [Contact](https://www.fekra-egy.com/contact): Contact form, office locations and phone numbers
+- [Book a 30-minute call](https://www.fekra-egy.com/meeting): Choose a time to discuss a team or project
+
+## Services
+
+- [Custom software outsourcing](https://www.fekra-egy.com/services/outsource): End-to-end delivery from discovery to release and support
+- [Software testing and support](https://www.fekra-egy.com/services/qa-testing-support): Manual, automated and performance testing
+- [Custom web and mobile development](https://www.fekra-egy.com/services/design-development): Products designed, built and supported by one team
+- [IT consulting and training](https://www.fekra-egy.com/services/consulting-training): Architecture, platform choices and team skills
+- [Enterprise backup solutions](https://www.fekra-egy.com/services/enterprise-resources): Backup, recovery and continuity for critical systems
+
+## Hire by role
+
+- [QA engineers](https://www.fekra-egy.com/services/hire-qa-engineers): Testing for release confidence and coverage
+- [Automation QA engineers](https://www.fekra-egy.com/services/hire-automation-qa-engineers): Automated test coverage for web and mobile
+- [Back-end developers](https://www.fekra-egy.com/services/hire-back-end-developers): Server-side engineering
+- [Front-end developers](https://www.fekra-egy.com/services/hire-front-end-developers): User interface engineering
+- [Full-stack developers](https://www.fekra-egy.com/services/hire-full-stack-developers): Complete web platforms
+- [Mobile app developers](https://www.fekra-egy.com/services/hire-mobile-app-developers): Native and cross-platform apps
+- [Microsoft and .NET developers](https://www.fekra-egy.com/services/hire-microsoft-developers): Microsoft applications and cloud platforms
+- [DevOps and cloud engineers](https://www.fekra-egy.com/services/hire-devops-cloud-engineers): AWS, Azure, Google Cloud, CI/CD and Kubernetes
+- [AI and data experts](https://www.fekra-egy.com/services/hire-ai-data-experts): AI, machine learning and data roles
+- [AI engineers](https://www.fekra-egy.com/services/hire-ai-engineers): Language model and machine learning features
+
+## Guides for buyers
+
+- [Outsourcing software development to Egypt](https://www.fekra-egy.com/blog/software-outsourcing-in-2026): Talent, working hours, cost factors, security and the first 30 days
+- [Cost to hire developers in Egypt](https://www.fekra-egy.com/blog/cost-to-hire-developers-egypt): Budget checklist covering salary, employer costs and supplier fees
+- [What is staff augmentation?](https://www.fekra-egy.com/blog/what-is-staff-augmentation): How it works and when it fits
+- [Staff augmentation pricing](https://www.fekra-egy.com/blog/staff-augmentation-pricing): Hourly and monthly billing explained
+- [Dedicated team vs staff augmentation](https://www.fekra-egy.com/blog/dedicated-team-vs-staff-augmentation): How to choose by ownership, cost and risk
+- [How Saudi companies build engineering teams in Egypt](https://www.fekra-egy.com/blog/saudi-companies-engineering-teams-egypt): Ownership, hours, contracts and payments
+- [UAE to Egypt software outsourcing](https://www.fekra-egy.com/blog/uae-egypt-software-outsourcing): Setup guide for UAE companies
+- [UK to Egypt nearshore development](https://www.fekra-egy.com/blog/uk-egypt-nearshore-development): Working hours and UK GDPR transfer checks
+- [Choosing a software outsourcing company](https://www.fekra-egy.com/blog/choose-software-outsourcing-company): 15 practical checks
+- [Software outsourcing contract checklist](https://www.fekra-egy.com/blog/software-outsourcing-contract-checklist): Scope, IP, payment, replacement and handover
+- [How to read a technical evaluation report](https://www.fekra-egy.com/blog/technical-evaluation-report): Compare interview evidence with CV claims
+- [QA outsourcing guide](https://www.fekra-egy.com/blog/qa-outsourcing-guide): Models, cost drivers and choosing a partner
+
+## More
+
+- [Arabic website](https://www.fekra-egy.com/ar): النسخة العربية من الموقع
+- [All articles](https://www.fekra-egy.com/blog): Staff augmentation, dedicated teams, contracts and remote hiring
+- [Careers](https://www.fekra-egy.com/careers): Open roles and internships
+- [Privacy policy](https://www.fekra-egy.com/privacy-policy): How personal data is handled
+- [Sitemap](https://www.fekra-egy.com/sitemap.xml): Every page in all five languages
