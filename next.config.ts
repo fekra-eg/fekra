@@ -47,11 +47,11 @@ const S3_HOST = process.env.S3_PUBLIC_HOST // e.g. media.fekra-egy.com or <bucke
  */
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} blob: https://www.googletagmanager.com https://www.google-analytics.com https://assets.calendly.com https://snap.licdn.com https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} blob: https://www.googletagmanager.com https://www.google-analytics.com https://assets.calendly.com https://snap.licdn.com https://challenges.cloudflare.com https://www.clarity.ms https://*.clarity.ms`,
   "style-src 'self' 'unsafe-inline' https://assets.calendly.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self'${process.env.NODE_ENV === 'development' ? ' ws: wss:' : ''} https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.calendly.com https://px.ads.linkedin.com https://challenges.cloudflare.com${S3_HOST ? ` https://${S3_HOST}` : ''}`,
+  `connect-src 'self'${process.env.NODE_ENV === 'development' ? ' ws: wss:' : ''} https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.calendly.com https://px.ads.linkedin.com https://challenges.cloudflare.com https://*.clarity.ms https://c.bing.com${S3_HOST ? ` https://${S3_HOST}` : ''}`,
   "frame-src 'self' https://calendly.com https://*.calendly.com https://www.googletagmanager.com https://challenges.cloudflare.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",

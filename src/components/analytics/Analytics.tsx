@@ -57,6 +57,15 @@ j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNo
         </>
       ) : null}
 
+      {/* Microsoft Clarity session recordings — analytics consent only. */}
+      {analyticsAllowed ? (
+        <Script id="clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zyy559hqwo");`}
+        </Script>
+      ) : null}
+
       {marketingAllowed && linkedinPartnerId ? (
         <Script id="linkedin-insight" strategy="afterInteractive">
           {`_linkedin_partner_id="${linkedinPartnerId}";window._linkedin_data_partner_ids=window._linkedin_data_partner_ids||[];window._linkedin_data_partner_ids.push(_linkedin_partner_id);
