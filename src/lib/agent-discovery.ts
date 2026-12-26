@@ -27,14 +27,14 @@ FEKRA (${base}) provides software engineering talent and dedicated delivery team
 Request any page with \`Accept: text/markdown\` to get a markdown version of its main content:
 
 \`\`\`
-curl -H "Accept: text/markdown" ${base}/services
+curl -H "Accept: text/markdown" ${base}/about
 \`\`\`
 
 English is unprefixed; Arabic lives under \`/ar\`. The full page list is in ${base}/sitemap.xml.
 
 ## Useful pages
 
-- Services: ${base}/services
+- Services: ${base}/services/hire-dedicated-developers
 - Open jobs: ${base}/careers
 - Blog: ${base}/blog
 - Contact form: ${base}/contact
@@ -61,7 +61,7 @@ export function openApi() {
           summary: 'Any site page as markdown',
           description: 'Send `Accept: text/markdown` to receive the main content of a page as markdown. Paths are listed in /sitemap.xml.',
           parameters: [
-            { name: 'path', in: 'path', required: true, schema: { type: 'string' }, example: 'services' },
+            { name: 'path', in: 'path', required: true, schema: { type: 'string' }, example: 'about' },
             { name: 'Accept', in: 'header', required: true, schema: { type: 'string', const: 'text/markdown' } },
           ],
           responses: {

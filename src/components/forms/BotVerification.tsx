@@ -86,7 +86,8 @@ export function BotVerification({ locale, action, onReady, error, compact = fals
 
   return <fieldset ref={root} className={compact ? 'min-w-0 space-y-2' : 'min-w-0 space-y-3'} data-bot-verification>
     <legend className={compact ? 'sr-only' : 'mb-2 text-sm font-medium text-foreground'}>{copy.title}</legend>
-    {sitekey && visible ? <Script id="fekra-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={() => setLoaded(true)} onError={() => setFailed(true)} /> : null}
+    {/* onLoad too: next/script skips onReady for a second form that mounts while the script is still loading. */}
+    {sitekey && visible ? <Script id="fekra-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onLoad={() => setLoaded(true)} onReady={() => setLoaded(true)} onError={() => setFailed(true)} /> : null}
     <div ref={container} className="min-w-0" />
     <input type="hidden" name="botToken" value={token} />
     <input type="hidden" name="botChallenge" value={challenge?.challenge ?? ''} />

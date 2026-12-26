@@ -42,6 +42,11 @@ Every env var is documented in `.env.example`. Real values live only in Vercel.
 - **Rollback:** Vercel → Deployments → last good build → *Promote to Production*.
 - **Schema change:** `pnpm migrate:create <name>`, commit the migration, then `pnpm generate:types`.
 
+## Admin dashboard and its API
+`/admin` opens on an overview: leads, applications, subscribers, open roles, and new submissions whose status can be changed in place. Admins can export any submissions list to CSV as filtered.
+- `GET /cms-api/dashboard?days=7|30|90` and `GET /cms-api/<submissions collection>/export`: contract in `postman/dashboard.openapi.yaml`, tests in Postman folder 8.
+- Code: `src/payload/dashboard.ts`, `src/payload/export-endpoint.ts`, `src/components/admin/`. Self-check: `npx tsx scripts/check-dashboard.ts`.
+
 ## Editing content (for FEKRA)
 Save Draft → Preview → Publish. Publishing refreshes the live page within seconds.
 Switch language at the top of the edit screen. Set **Available locales** on each document; only listed languages appear in the language switcher and hreflang.

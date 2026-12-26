@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Fekra Tech',
-    short_name: 'Fekra Tech',
+    name: 'Fekra Technologies',
+    short_name: 'FEKRA',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

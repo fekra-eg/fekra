@@ -79,7 +79,7 @@ deployed environment and set `origin` to match it exactly.
 ## Files
 
 ```
-FEKRA.postman_collection.json        40 requests across 9 folders
+FEKRA.postman_collection.json        51 requests across 10 folders
 FEKRA.local.postman_environment.json baseUrl / origin / admin credentials
 fixtures/sample-cv.pdf               valid upload
 fixtures/rejected.exe                must be rejected by the allow-list

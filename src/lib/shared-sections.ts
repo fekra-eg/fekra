@@ -72,3 +72,19 @@ export const findSharedSection = (
   const spec = SHARED_SECTIONS[section as SharedSectionKey]
   return spec ? homeLayout?.find(spec.match) : undefined
 }
+
+/** Localized home owns the entire catalogue, including order and media.
+ * Service copies may have empty, partial, duplicated or reordered groups. */
+export function serviceTechnologies(layout: BlockProps[], source?: BlockProps): BlockProps[] {
+  if (!source?.groups?.length) return layout
+  const index = layout.findIndex((block) => block.blockType === 'techStack')
+  if (index < 0) {
+    const before = layout.findIndex((block) => ['faq', 'contact', 'postsTeaser'].includes(block.blockType))
+    const at = before < 0 ? layout.length : before
+    return [...layout.slice(0, at), source, ...layout.slice(at)]
+  }
+  return layout.flatMap((block, i) => {
+    if (block.blockType !== 'techStack') return [block]
+    return i === index ? [{ ...block, groups: source.groups }] : []
+  })
+}

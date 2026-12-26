@@ -1,6 +1,12 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, isAdmin, noPublicRead } from '../access'
+import { exportEndpoint } from '../export-endpoint'
+
+export const APPLICATION_STATUSES = ['new', 'reviewing', 'interviewing', 'rejected', 'hired'] as const
+export const MESSAGE_STATUSES = ['new', 'replied', 'closed', 'spam'] as const
+
+const exportButton = { beforeListTable: ['@/components/admin/ExportButton#ExportButton'] }
 
 /** Shared attribution fields — kept out of analytics events, stored with the lead (22.9). */
 const attribution: CollectionConfig['fields'] = [
@@ -60,8 +66,10 @@ export const JobApplications: CollectionConfig = {
     group: 'Submissions',
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'job', 'status', 'createdAt'],
+    components: exportButton,
   },
   access: { read: noPublicRead, create: authenticated, update: authenticated, delete: isAdmin },
+  endpoints: [exportEndpoint('job-applications', ['createdAt', 'fullName', 'email', 'phone', 'linkedin', 'job', 'status', 'coverNote', 'locale', 'sourcePath', 'utmSource', 'utmMedium', 'utmCampaign'])],
   fields: [
     {
       type: 'row',
@@ -84,7 +92,7 @@ export const JobApplications: CollectionConfig = {
       name: 'status',
       type: 'select',
       defaultValue: 'new',
-      options: ['new', 'reviewing', 'interviewing', 'rejected', 'hired'].map((v) => ({ label: v, value: v })),
+      options: APPLICATION_STATUSES.map((v) => ({ label: v, value: v })),
       admin: { position: 'sidebar' },
     },
     // 10.7 — hash of (email + job) so a double submit is rejected by the DB, not by JS.
@@ -100,8 +108,10 @@ export const ContactSubmissions: CollectionConfig = {
     group: 'Submissions',
     useAsTitle: 'subject',
     defaultColumns: ['fullName', 'email', 'subject', 'status', 'createdAt'],
+    components: exportButton,
   },
   access: { read: noPublicRead, create: authenticated, update: authenticated, delete: isAdmin },
+  endpoints: [exportEndpoint('contact-submissions', ['createdAt', 'fullName', 'email', 'phone', 'company', 'subject', 'message', 'status', 'locale', 'sourcePath', 'utmSource', 'utmMedium', 'utmCampaign'])],
   fields: [
     {
       type: 'row',
@@ -123,7 +133,7 @@ export const ContactSubmissions: CollectionConfig = {
       name: 'status',
       type: 'select',
       defaultValue: 'new',
-      options: ['new', 'replied', 'closed', 'spam'].map((v) => ({ label: v, value: v })),
+      options: MESSAGE_STATUSES.map((v) => ({ label: v, value: v })),
       admin: { position: 'sidebar' },
     },
     ...attribution,

@@ -1,3 +1,4 @@
+import { isJobOpen } from '@/lib/job-status'
 import { createHash } from 'crypto'
 
 import { NextResponse, after } from 'next/server'
@@ -120,9 +121,9 @@ export async function POST(request: Request) {
       id: jobId,
       locale: data.locale && ['en', 'ar', 'de', 'fr', 'es'].includes(data.locale) ? data.locale as 'en' | 'ar' | 'de' | 'fr' | 'es' : 'en',
       depth: 0,
-      select: { title: true, roleStatus: true, _status: true },
+      select: { title: true, roleStatus: true, validThrough: true, _status: true },
     })
-    if (!job || job.roleStatus !== 'open' || job._status !== 'published') {
+    if (!job || !isJobOpen(job) || job._status !== 'published') {
       return NextResponse.json({ error: 'closed', fields: { cv: 'required' } }, { status: 409 })
     }
     jobTitle = String(job.title)

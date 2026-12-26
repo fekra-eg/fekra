@@ -28,7 +28,7 @@ export function NavLink({ link, hasChildren }: { link: ResolvedLink; hasChildren
       )
   const label = <>{link.label}{hasChildren ? <ChevronDown className="size-[13px]" aria-hidden /> : null}</>
 
-  // A parent item (e.g. Services) only opens its dropdown; it is not a page.
+  // Services has no page of its own: the label only opens the dropdown.
   if (hasChildren) {
     // fk-link: hover like the other nav links, not the global button fill.
     // No focus on mouse click, so the panel follows hover only; Tab still opens it.

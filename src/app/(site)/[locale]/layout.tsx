@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: 'Fekra Tech', template: '%s | Fekra Tech' },
+  title: { default: 'Fekra Technologies', template: '%s | Fekra Technologies' },
 }
 
 export function generateStaticParams() {

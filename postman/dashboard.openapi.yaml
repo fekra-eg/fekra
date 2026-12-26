@@ -1,0 +1,82 @@
+openapi: 3.1.0
+info:
+  title: FEKRA admin dashboard API
+  version: 2026.12.22
+  description: >-
+    Signed-in CMS users only. Log in with POST /cms-api/users/login; the session is the payload-token cookie,
+    or send the returned token as `Authorization: JWT <token>`. Cookie writes also need an allow-listed Origin.
+    All content collections keep Payload's standard REST API at /cms-api/{collection}.
+servers:
+  - url: http://localhost:3000
+security:
+  - cookie: []
+  - token: []
+paths:
+  /cms-api/dashboard:
+    get:
+      operationId: getDashboard
+      description: Submission totals, daily counts, content counts, the five newest untouched leads and applications, and open roles. Days are Africa/Cairo calendar days.
+      parameters:
+        - { name: days, in: query, schema: { type: integer, enum: [7, 30, 90], default: 30 } }
+      responses:
+        '200':
+          description: Overview; never cached
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [range, generatedAt, messages, applications, subscribers, daily, content, newMessages, newApplications, openRoles]
+                properties:
+                  range: { type: object, properties: { days: { type: integer }, timezone: { type: string } } }
+                  generatedAt: { type: string, format: date-time }
+                  messages: { $ref: '#/components/schemas/Stats' }
+                  applications: { $ref: '#/components/schemas/Stats' }
+                  subscribers: { $ref: '#/components/schemas/Stats' }
+                  daily:
+                    type: array
+                    items: { type: object, properties: { date: { type: string, format: date }, messages: { type: integer }, applications: { type: integer } } }
+                  content:
+                    type: object
+                    description: Keyed by pages, posts, services and jobs
+                    additionalProperties: { type: object, properties: { published: { type: integer }, draft: { type: integer } } }
+                  newMessages: { type: array, maxItems: 5, items: { type: object } }
+                  newApplications: { type: array, maxItems: 5, items: { type: object } }
+                  openRoles:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        title: { type: string }
+                        applications: { type: integer }
+                        deadline: { type: [string, 'null'], format: date-time }
+                        daysLeft: { type: [integer, 'null'], description: Negative once the deadline has passed }
+                        acceptingApplications: { type: boolean }
+        '400': { description: Unsupported days value }
+        '401': { description: Not signed in }
+  /cms-api/{collection}/export:
+    get:
+      operationId: exportSubmissions
+      description: UTF-8 CSV, newest first. Cells that a spreadsheet would run as a formula are prefixed with an apostrophe.
+      parameters:
+        - { name: collection, in: path, required: true, schema: { type: string, enum: [contact-submissions, job-applications, newsletter-subscribers] } }
+        - { name: where, in: query, style: deepObject, explode: true, schema: { type: object }, description: Payload query, as in the list view }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200': { description: CSV attachment, content: { text/csv: { schema: { type: string } } } }
+        '400': { description: The where query names an unknown field }
+        '401': { description: Not signed in }
+        '403': { description: Signed in as an editor; exports are for admins }
+components:
+  securitySchemes:
+    cookie: { type: apiKey, in: cookie, name: payload-token }
+    token: { type: apiKey, in: header, name: Authorization }
+  schemas:
+    Stats:
+      type: object
+      required: [total, current, previous, byStatus]
+      properties:
+        total: { type: integer, description: All time }
+        current: { type: integer, description: In the requested period }
+        previous: { type: integer, description: In the period of equal length before it }
+        byStatus: { type: object, additionalProperties: { type: integer } }

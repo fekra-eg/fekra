@@ -10,7 +10,7 @@ export const cookiePreferencesCopy: Record<Locale, {
   saved: string; failed: string
 }> = {
   en: {
-    intro: 'Choose which optional technologies Fekra Tech may use on this website. You can accept all optional categories, use necessary technologies only or choose each category separately.',
+    intro: 'Choose which optional technologies Fekra Technologies may use on this website. You can accept all optional categories, use necessary technologies only or choose each category separately.',
     introNote: 'Your choice does not prevent you from browsing the website, contacting us or applying for an opportunity.',
     necessary: 'Necessary', alwaysActive: 'Always Active',
     necessaryBody: 'These technologies keep the website working and support security, form verification, language selection, consent records and authorised staff sessions. They are not used to build advertising audiences and cannot be switched off through this panel.',
@@ -23,7 +23,7 @@ export const cookiePreferencesCopy: Record<Locale, {
     saved: 'Your cookie preferences have been saved.', failed: 'We could not save your cookie preferences. Please try again.',
   },
   ar: {
-    intro: 'اختر التقنيات الاختيارية التي يمكن لفكرة تك استخدامها على هذا الموقع. يمكنك قبول جميع الفئات الاختيارية، أو استخدام التقنيات الضرورية فقط، أو اختيار كل فئة على حدة.',
+    intro: 'اختر التقنيات الاختيارية التي يمكن لفكرة تكنولوجيز استخدامها على هذا الموقع. يمكنك قبول جميع الفئات الاختيارية، أو استخدام التقنيات الضرورية فقط، أو اختيار كل فئة على حدة.',
     introNote: 'اختيارك لا يمنعك من تصفح الموقع أو التواصل معنا أو التقدم لأي فرصة.',
     necessary: 'الضرورية', alwaysActive: 'مفعّلة دائمًا',
     necessaryBody: 'تحافظ هذه التقنيات على عمل الموقع وتدعم الأمان والتحقق من النماذج واختيار اللغة وسجلات الموافقة وجلسات الموظفين المصرّح لهم. لا تُستخدم لبناء جماهير إعلانية ولا يمكن إيقافها من هذه اللوحة.',
@@ -36,7 +36,7 @@ export const cookiePreferencesCopy: Record<Locale, {
     saved: 'تم حفظ تفضيلات ملفات الارتباط.', failed: 'تعذّر حفظ تفضيلات ملفات الارتباط. يُرجى المحاولة مرة أخرى.',
   },
   de: {
-    intro: 'Wählen Sie, welche optionalen Technologien Fekra Tech auf dieser Website verwenden darf. Sie können alle optionalen Kategorien akzeptieren, nur notwendige Technologien verwenden oder jede Kategorie einzeln wählen.',
+    intro: 'Wählen Sie, welche optionalen Technologien Fekra Technologies auf dieser Website verwenden darf. Sie können alle optionalen Kategorien akzeptieren, nur notwendige Technologien verwenden oder jede Kategorie einzeln wählen.',
     introNote: 'Ihre Wahl hindert Sie nicht daran, die Website zu nutzen, uns zu kontaktieren oder sich zu bewerben.',
     necessary: 'Notwendig', alwaysActive: 'Immer aktiv',
     necessaryBody: 'Diese Technologien halten die Website funktionsfähig und unterstützen Sicherheit, Formularprüfung, Sprachauswahl, Einwilligungsnachweise und autorisierte Mitarbeitersitzungen. Sie werden nicht für Werbezielgruppen genutzt und können hier nicht deaktiviert werden.',
@@ -49,7 +49,7 @@ export const cookiePreferencesCopy: Record<Locale, {
     saved: 'Ihre Cookie-Einstellungen wurden gespeichert.', failed: 'Ihre Cookie-Einstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.',
   },
   fr: {
-    intro: 'Choisissez les technologies facultatives que Fekra Tech peut utiliser sur ce site. Vous pouvez accepter toutes les catégories facultatives, n’utiliser que les technologies nécessaires ou choisir chaque catégorie séparément.',
+    intro: 'Choisissez les technologies facultatives que Fekra Technologies peut utiliser sur ce site. Vous pouvez accepter toutes les catégories facultatives, n’utiliser que les technologies nécessaires ou choisir chaque catégorie séparément.',
     introNote: 'Votre choix ne vous empêche pas de parcourir le site, de nous contacter ou de postuler.',
     necessary: 'Nécessaires', alwaysActive: 'Toujours actifs',
     necessaryBody: 'Ces technologies assurent le fonctionnement du site et soutiennent la sécurité, la vérification des formulaires, le choix de la langue, l’enregistrement du consentement et les sessions du personnel autorisé. Elles ne servent pas à créer des audiences publicitaires et ne peuvent pas être désactivées ici.',
@@ -62,7 +62,7 @@ export const cookiePreferencesCopy: Record<Locale, {
     saved: 'Vos préférences de cookies ont été enregistrées.', failed: 'Impossible d’enregistrer vos préférences de cookies. Veuillez réessayer.',
   },
   es: {
-    intro: 'Elige qué tecnologías opcionales puede usar Fekra Tech en este sitio. Puedes aceptar todas las categorías opcionales, usar solo las necesarias o elegir cada categoría por separado.',
+    intro: 'Elige qué tecnologías opcionales puede usar Fekra Technologies en este sitio. Puedes aceptar todas las categorías opcionales, usar solo las necesarias o elegir cada categoría por separado.',
     introNote: 'Tu elección no te impide navegar por el sitio, contactarnos ni postularte a una oportunidad.',
     necessary: 'Necesarias', alwaysActive: 'Siempre activas',
     necessaryBody: 'Estas tecnologías mantienen el sitio en funcionamiento y respaldan la seguridad, la verificación de formularios, la elección de idioma, los registros de consentimiento y las sesiones del personal autorizado. No se usan para crear audiencias publicitarias y no pueden desactivarse aquí.',

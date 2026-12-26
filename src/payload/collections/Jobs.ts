@@ -91,7 +91,7 @@ export const Jobs: CollectionConfig = {
                 {
                   name: 'validThrough',
                   type: 'date',
-                  admin: { width: '33%', description: 'Schema expiry. Blank = 90 days after publish.' },
+                  admin: { width: '33%', description: 'Last day the role is open. Blank = open until the role is closed. After this date the job is removed from Google for Jobs.' },
                 },
               ],
             },

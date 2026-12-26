@@ -1,3 +1,4 @@
+import { isJobOpen } from '@/lib/job-status'
 import type { MetadataRoute } from 'next'
 
 import { DEFAULT_LOCALE, PUBLIC_LOCALES, type Locale } from '@/i18n/routing'
@@ -19,6 +20,7 @@ type Indexable = {
   hideFromSitemap?: boolean | null
   meta?: { noindex?: boolean }
   roleStatus?: string
+  validThrough?: string | null
 }
 
 const localesOf = (doc: Indexable): Locale[] => {
@@ -43,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       locale: DEFAULT_LOCALE,
       where: { _status: { equals: 'published' } },
       // Only what the sitemap needs — this runs on every revalidation.
-      select: { slug: true, updatedAt: true, availableLocales: true, hideFromSitemap: true, meta: { noindex: true }, roleStatus: true },
+      select: { slug: true, updatedAt: true, availableLocales: true, hideFromSitemap: true, meta: { noindex: true }, roleStatus: true, validThrough: true },
     })
     return docs as unknown as Indexable[]
   }
@@ -91,7 +93,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     docs
       // noindex, hidden and closed roles never appear — the sitemap and the
       // robots directives must not contradict each other (19.11).
-      .filter((doc) => !doc.meta?.noindex && !doc.hideFromSitemap && doc.roleStatus !== 'closed' && !redirectsAway(documentPath(collection, doc.slug)))
+      .filter((doc) => !doc.meta?.noindex && !doc.hideFromSitemap && (collection !== 'jobs' || isJobOpen(doc)) && !redirectsAway(documentPath(collection, doc.slug)))
       .flatMap((doc) => entries(documentPath(collection, doc.slug), localesOf(doc), doc.updatedAt, priority))
 
   return [

@@ -61,7 +61,6 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
   const parent = typeof service.parent === 'object' ? service.parent : null
   const crumbs = [
     { name: dict.nav.home, path: '/' },
-    { name: dict.nav.services, path: '/services' },
     ...(parent ? [{ name: parent.title, path: `/services/${parent.slug}` }] : []),
     { name: service.title, path: `/services/${slug}` },
   ]

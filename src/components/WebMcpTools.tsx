@@ -11,7 +11,7 @@ type ModelContext = {
   }, options?: { signal?: AbortSignal }) => Promise<void>
 }
 
-const PAGES = { home: '', services: '/services', careers: '/careers', blog: '/blog', contact: '/contact', meeting: '/meeting' }
+const PAGES = { home: '', services: '/services/hire-dedicated-developers', careers: '/careers', blog: '/blog', contact: '/contact', meeting: '/meeting' }
 
 /** WebMCP (webmachinelearning.github.io/webmcp): site navigation and markdown reading for in-browser agents. */
 export function WebMcpTools({ localePrefix }: { localePrefix: string }) {
@@ -34,7 +34,7 @@ export function WebMcpTools({ localePrefix }: { localePrefix: string }) {
 
     scope.registerTool({
       name: 'read_page',
-      description: 'Read a FEKRA page as markdown, e.g. "/services" or "/careers". Defaults to the current page.',
+      description: 'Read a FEKRA page as markdown, e.g. "/about" or "/careers". Defaults to the current page.',
       inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'Site path starting with /' } } },
       execute: async ({ path }) => {
         const url = new URL(path || window.location.pathname, window.location.origin)

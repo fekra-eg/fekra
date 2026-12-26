@@ -1077,7 +1077,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));",
-                  "pm.test('session resolves to the admin', () => pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get('adminEmail')));"
+                  "pm.test('session resolves to the admin', () => pm.expect(pm.response.json().user.email).to.eql(pm.variables.get('adminEmail')));"
                 ]
               }
             }
@@ -1871,7 +1871,380 @@
       ]
     },
     {
-      "name": "8 \u00b7 Logout",
+      "name": "8 \u00b7 Dashboard API",
+      "description": "Admin overview numbers, lead triage and CSV export. Uses the session from folder 4.",
+      "item": [
+        {
+          "name": "Overview \u2014 default 30 days",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('30 daily points', () => pm.expect(b.daily).to.have.length(30));",
+                  "pm.test('daily adds up to the period total', () => pm.expect(b.daily.reduce((n, d) => n + d.messages, 0)).to.eql(b.messages.current));",
+                  "pm.test('statuses add up to the all-time total', () => pm.expect(Object.values(b.applications.byStatus).reduce((n, v) => n + v, 0)).to.eql(b.applications.total));",
+                  "pm.test('never cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Overview \u2014 unsupported range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/dashboard?days=31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a lead to triage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/contact-submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "contact-submissions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Dashboard Test\",\n  \"email\": \"dashboard-test@example.invalid\",\n  \"subject\": \"=1+1\",\n  \"message\": \"Synthetic lead\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('leadId', pm.response.json().doc.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change its status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/contact-submissions/{{leadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "contact-submissions",
+                "{{leadId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"replied\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status saved', () => pm.expect(pm.response.json().doc.status).to.eql('replied'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject an unknown status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/contact-submissions/{{leadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "contact-submissions",
+                "{{leadId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"nonsense\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export just that lead",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/contact-submissions/export?where[email][equals]=dashboard-test@example.invalid&where[id][equals]={{leadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "contact-submissions",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "where[email][equals]",
+                  "value": "dashboard-test@example.invalid"
+                },
+                {
+                  "key": "where[id][equals]",
+                  "value": "{{leadId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 CSV', () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); });",
+                  "pm.test('filter respected', () => pm.expect(pm.response.text().trim().split('\\r\\n')).to.have.length(2));",
+                  "pm.test('formula neutralised', () => pm.expect(pm.response.text()).to.include(\",'=1+1,\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/job-applications/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "job-applications",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export subscribers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/newsletter-subscribers/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "newsletter-subscribers",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clean up",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/contact-submissions/{{leadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "contact-submissions",
+                "{{leadId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9 \u00b7 Logout",
       "item": [
         {
           "name": "Logout",
@@ -1941,6 +2314,73 @@
                 "exec": [
                   "pm.test('200 with no user', () => pm.response.to.have.status(200));",
                   "pm.test('no session', () => pm.expect(pm.response.json().user).to.be.oneOf([null, undefined]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Overview is closed without a session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Export is closed without a session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{origin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cms-api/contact-submissions/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cms-api",
+                "contact-submissions",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
                 ]
               }
             }

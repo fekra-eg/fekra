@@ -1,3 +1,4 @@
+import { jobDeadline } from './job-status'
 import type { Locale } from '@/i18n/routing'
 import { absoluteUrl, siteUrl } from './urls'
 
@@ -30,14 +31,14 @@ export function organizationSchema(settings: {
     '@type': 'Organization',
     '@id': `${siteUrl()}/#organization`,
     // Same name as the WebSite node so Google sees one consistent brand.
-    name: 'Fekra Tech',
+    name: 'Fekra Technologies',
     alternateName: settings.siteName ?? undefined,
     legalName: settings.legalName ?? undefined,
     // A sentence about the company, not the tagline (T-08).
     description:
-      'Fekra Tech is a software outsourcing company in Egypt providing vetted developers, dedicated engineering teams and custom software development.',
+      'Fekra Technologies is a software outsourcing company in Egypt providing vetted developers, dedicated engineering teams and custom software development.',
     slogan: settings.tagline ?? undefined,
-    foundingDate: '2017',
+    foundingDate: '2018',
     areaServed: [...new Set(settings.offices?.map((o) => o.countryCode).filter(Boolean))],
     url: siteUrl(),
     // On-domain and the same mark as the favicon, so Search shows one brand
@@ -73,8 +74,8 @@ export function websiteSchema(locale: Locale) {
     '@id': `${siteUrl()}/#website`,
     url: siteUrl(),
     // Google's site name (the label above the result) comes from here (19.4).
-    name: 'Fekra Tech',
-    alternateName: ['FekraTech', 'FEKRA', 'فكرة تك', 'فكرة'],
+    name: 'Fekra Technologies',
+    alternateName: ['Fekra Tech', 'FekraTech', 'FEKRA', 'فكرة تك', 'فكرة'],
     inLanguage: locale,
     publisher: { '@id': `${siteUrl()}/#organization` },
   }
@@ -142,7 +143,9 @@ export function serviceSchema(service: { title: string; summary?: string | null;
 
 /**
  * 10.9 — only emitted while the role is open. Closing a job removes the schema
- * rather than leaving an expired posting indexed.
+ * rather than leaving an expired posting indexed. A passed expiry date does
+ * too. With no expiry date set, none is claimed: the old default of 90 days
+ * after publishing told Google open roles had expired (batch 9).
  */
 export function jobPostingSchema(job: {
   title: string
@@ -157,9 +160,10 @@ export function jobPostingSchema(job: {
   countryCode?: string | null
   organizationName: string
 }) {
-  const datePosted = job.publishedAt ?? new Date().toISOString()
-  const validThrough =
-    job.validThrough ?? new Date(new Date(datePosted).getTime() + 90 * 864e5).toISOString()
+  const datePosted = job.publishedAt
+  if (!datePosted || !Number.isFinite(Date.parse(datePosted))) return null
+  const validThrough = jobDeadline(job.validThrough)
+  if (validThrough && !(Date.parse(validThrough) >= Date.now())) return null
   const remote = job.workModel === 'remote'
   const country = job.countryCode ? new Intl.DisplayNames('en', { type: 'region' }).of(job.countryCode) : undefined
 

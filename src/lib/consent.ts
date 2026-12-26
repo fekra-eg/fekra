@@ -15,7 +15,7 @@ export function readConsent(): ConsentState | null {
   if (!raw) return null
   try {
     const parsed = JSON.parse(decodeURIComponent(raw)) as Partial<ConsentState>
-    return { analytics: Boolean(parsed.analytics), marketing: Boolean(parsed.marketing) }
+    return { analytics: parsed.analytics === true, marketing: parsed.marketing === true }
   } catch {
     return null
   }
@@ -27,6 +27,11 @@ export function writeConsent(state: ConsentState) {
   document.cookie = `${CONSENT_COOKIE}=${value}; path=/; max-age=${60 * 60 * 24 * 180}; samesite=lax${
     location.protocol === 'https:' ? '; secure' : ''
   }`
+  syncGoogleConsent(state)
+  window.dispatchEvent(new CustomEvent<ConsentState>(EVENT, { detail: state }))
+}
+
+export function syncGoogleConsent(state: ConsentState) {
   // Google Consent Mode v2 update — tags already on the page react immediately.
   window.gtag?.('consent', 'update', {
     analytics_storage: state.analytics ? 'granted' : 'denied',
@@ -34,7 +39,6 @@ export function writeConsent(state: ConsentState) {
     ad_user_data: state.marketing ? 'granted' : 'denied',
     ad_personalization: state.marketing ? 'granted' : 'denied',
   })
-  window.dispatchEvent(new CustomEvent<ConsentState>(EVENT, { detail: state }))
 }
 
 export function onConsentChange(handler: (state: ConsentState) => void): () => void {

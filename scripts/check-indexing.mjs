@@ -13,7 +13,7 @@ const cache = new Map()
 async function inspect(url) {
   url = normalize(url)
   if (cache.has(url)) return cache.get(url)
-  const task = (async () => {
+  const request = async () => {
     try {
       const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'FEKRA-indexing-audit', accept: 'text/html' } })
       const html = await response.text()
@@ -32,6 +32,10 @@ async function inspect(url) {
         nocacheLinks: [...new Set([...html.matchAll(/<a\b[^>]*href=["']([^"']*[?&](?:amp;)?nocache=[^"']*)/gi)].map(([, href]) => href))],
       }
     } catch (error) { return { url, status: 0, error: error.message } }
+  }
+  const task = (async () => {
+    const first = await request()
+    return first.status === 0 ? request() : first
   })()
   cache.set(url, task)
   return task
@@ -110,7 +114,8 @@ const exported = await batch(input, async (row) => {
   const healthy = final.status === 200 && final.canonical && !/noindex/i.test([...(final.robots || []), final.robotsHeader].join(','))
   const retired = [404, 410].includes(final.status)
   const asset = final.status === 200 && /^(image\/|font\/|application\/manifest\+json)/i.test(final.contentType || '')
-  const classification = asset ? 'non-page-resource' : healthy ? hops.length > 1 ? 'redirect-to-indexable-page' : normalize(final.canonical) === normalize(row.url) ? 'indexable-page' : 'canonical-duplicate' : retired ? 'removed-page' : 'needs-attention'
+  const booking = final.status === 200 && new URL(final.url).hostname === 'calendly.com' && /^\/(?:[a-z]{2}\/)?(?:book-a-call|meeting)\/?$/.test(new URL(row.url).pathname)
+  const classification = booking ? 'external-booking' : asset ? 'non-page-resource' : healthy ? hops.length > 1 ? 'redirect-to-indexable-page' : normalize(final.canonical) === normalize(row.url) ? 'indexable-page' : 'canonical-duplicate' : retired ? 'removed-page' : 'needs-attention'
   if (classification === 'needs-attention') failures.push(`${row.url}: ${hops.map((hop) => hop.status).join(' -> ')}`)
   return { ...row, classification, hops }
 })
